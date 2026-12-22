@@ -1,0 +1,3583 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- AI30 Build v2 -->
+  <meta name="build-version" content="AI30 Build v2" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AI30 — Live Global AI Market &amp; Country Wire</title>
+  <meta name="description" content="Live Global AI Market &amp; Country Wire — Bloomberg Terminal-style AI intelligence with Tinder-style swipe cards and 60-word news summaries." />
+  <meta property="og:title" content="AI30 — Live Global AI Market &amp; Country Wire" />
+  <meta property="og:description" content="Live Global AI Market &amp; Country Wire — Bloomberg Terminal-style AI intelligence with Tinder-style swipe cards and 60-word news summaries." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-terminal: #0B0D12;
+      --bg-surface: #12161F;
+      --bg-surface-hover: #171D28;
+      --border-slate: #252B38;
+      --border-bright: #343C4F;
+      --amber: #FF9D00;
+      --amber-dim: rgba(255, 157, 0, 0.14);
+      --heat-red: #FF2D37;
+      --heat-red-dim: rgba(255, 45, 55, 0.14);
+      --bull-green: #00E576;
+      --bull-green-dim: rgba(0, 229, 118, 0.14);
+      --compute-cyan: #00D2FF;
+      --compute-cyan-dim: rgba(0, 210, 255, 0.14);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --font-display: 'DIN Condensed', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-terminal);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input { font-family: inherit; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bloomberg Bar */
+    .topbar {
+      flex-shrink: 0;
+      width: 100%;
+      z-index: 40;
+      background: var(--bg-terminal);
+      border-bottom: 1px solid var(--border-slate);
+      padding-top: env(safe-area-inset-top);
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-zone {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .brand-logo {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1024px) {
+      .brand-sub { display: none; }
+    }
+
+    /* Scrolling Ticker Tape */
+    .ticker-wrap {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      border-left: 1px solid var(--border-slate);
+      border-right: 1px solid var(--border-slate);
+      padding: 0 8px;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+    }
+
+    @media (max-width: 767px) {
+      .ticker-wrap { display: none; }
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      white-space: nowrap;
+      will-change: transform;
+      animation: ticker-scroll 52s linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+    }
+
+    .ticker-item:hover { color: var(--amber); }
+    .ticker-sym { color: var(--text-secondary); font-weight: 700; }
+    .ticker-up { color: var(--bull-green); }
+    .ticker-hot { color: var(--heat-red); }
+    .ticker-amber { color: var(--amber); }
+
+    /* Topbar Compact Drawer Controls */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      height: 34px;
+      padding: 0 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-bright);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-header:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--bg-surface-hover);
+    }
+
+    .btn-header.is-queue {
+      border-color: rgba(0, 210, 255, 0.4);
+      color: var(--compute-cyan);
+    }
+
+    .btn-header.is-queue:hover {
+      border-color: var(--compute-cyan);
+      background: var(--compute-cyan-dim);
+    }
+
+    /* Mobile sub-ticker */
+    .mobile-ticker-bar {
+      display: none;
+      flex-shrink: 0;
+      width: 100%;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-slate);
+      height: 24px;
+      overflow: hidden;
+      align-items: center;
+    }
+
+    @media (max-width: 767px) {
+      .topbar-inner { height: 44px; gap: 8px; }
+      .btn-header { padding: 0 8px; font-size: 10.5px; height: 32px; }
+      .brand-logo { font-size: 19px; }
+      .mobile-ticker-bar { display: flex; }
+      .mobile-ticker-bar .ticker-track { animation-duration: 40s; }
+    }
+
+    /* Control Deck */
+    .control-deck {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .mode-and-cats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      height: 34px;
+      padding: 0 13px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .mode-btn:hover { color: var(--text-primary); }
+    .mode-btn.active { background: var(--amber); color: #0B0D12; }
+
+    .cat-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .cat-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      height: 32px;
+      padding: 0 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-slate);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .cat-btn:hover { border-color: var(--border-bright); color: var(--text-primary); }
+    .cat-btn.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+
+    /* Quick Filter Horizontal Strip */
+    .filter-strip-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+      position: relative;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .strip-arrow {
+      height: 30px;
+      width: 28px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-slate);
+      border-radius: 5px;
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .strip-arrow:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      color: #FFFFFF;
+    }
+
+    .strip-arrow:disabled {
+      opacity: 0.32;
+      cursor: default;
+      color: var(--text-muted);
+    }
+
+    .filter-strip {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 1px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .filter-strip::-webkit-scrollbar { display: none; }
+
+    .entity-pill {
+      height: 30px;
+      padding: 0 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-slate);
+      border-radius: 5px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .entity-pill:hover { border-color: var(--compute-cyan); color: var(--text-primary); }
+    .entity-pill.active { background: var(--compute-cyan-dim); border-color: var(--compute-cyan); color: var(--compute-cyan); }
+    .pill-val { color: var(--amber); font-weight: 700; padding-left: 2px; }
+    .entity-pill.active .pill-val { color: #FFFFFF; }
+
+    @media (max-width: 767px) {
+      .control-deck { padding: 6px 12px 2px; gap: 6px; }
+      .mode-and-cats { flex-direction: column; align-items: stretch; gap: 6px; }
+      .mode-toggle { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .mode-btn { height: 32px; padding: 0 8px; font-size: 10.5px; }
+      .cat-btn { height: 29px; padding: 0 10px; font-size: 10px; }
+      .strip-arrow { display: none; }
+      .entity-pill { height: 28px; font-size: 10.5px; padding: 0 9px; }
+    }
+
+    /* Main Responsive Stage Container */
+    .main-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6px 16px max(12px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .deck-meta-bar {
+      flex-shrink: 0;
+      width: min(460px, 92vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    #activeFilterLabel {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    #deckRemainingLabel { flex-shrink: 0; }
+
+    .deck-stage {
+      position: relative;
+      width: min(460px, 92vw);
+      max-height: 620px;
+      flex: 1;
+      min-height: 0;
+      margin: auto 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 767px) {
+      .main-stage-wrap {
+        width: 100%;
+        padding: 4px 12px max(8px, env(safe-area-inset-bottom));
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+        justify-content: space-between;
+      }
+      .deck-meta-bar { width: 100%; margin-bottom: 4px; font-size: 10px; }
+      .deck-stage { width: 100%; max-width: 100%; max-height: none; flex: 1; min-height: 0; margin: 0; padding: 2px 0; }
+    }
+
+    .swipe-card {
+      position: absolute;
+      inset: 0;
+      background: #12161F;
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: none;
+      contain: layout style paint;
+      cursor: grab;
+    }
+
+    .swipe-card:active { cursor: grabbing; }
+
+    .swipe-card.is-back-1 {
+      transform: translate3d(0, 8px, 0) scale(0.965);
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .swipe-card.is-top {
+      z-index: 5;
+      border-color: var(--border-bright);
+      touch-action: none;
+      -webkit-user-drag: none;
+    }
+
+    .swipe-card.is-dragging {
+      transition: none !important;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .swipe-card.animating {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    /* Dynamic Swipe Stamps */
+    .stamp {
+      position: absolute;
+      top: 20px;
+      z-index: 20;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      opacity: 0;
+      border: 3px solid currentColor;
+      background: rgba(11, 13, 18, 0.94);
+    }
+
+    .stamp-right { left: 18px; color: var(--bull-green); transform: rotate(-14deg); }
+    .stamp-left { right: 18px; color: var(--heat-red); transform: rotate(14deg); }
+    .stamp-up {
+      left: 50%;
+      top: 46%;
+      color: var(--amber);
+      transform: translate(-50%, -50%) rotate(-4deg);
+      white-space: nowrap;
+    }
+
+    /* Procedural Artwork Header */
+    .card-art {
+      position: relative;
+      flex: 0 0 32%;
+      max-height: 180px;
+      min-height: 82px;
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-slate);
+      background: #0D1017;
+    }
+
+    .card-art svg { width: 100%; height: 100%; display: block; }
+
+    .card-art-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,13,18,0.22) 0%, rgba(11,13,18,0.06) 45%, rgba(18,22,31,0.94) 100%);
+      pointer-events: none;
+    }
+
+    .card-art-overlay-top {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #F8FAFC;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      pointer-events: none;
+    }
+
+    .card-art-overlay-bottom {
+      position: absolute;
+      bottom: 7px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .entity-title-badge {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .entity-sub-metric {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      color: var(--amber);
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      flex-shrink: 0;
+    }
+
+    /* Card Body */
+    .card-body {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .card-kicker > span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .kicker-cat { color: var(--compute-cyan); font-weight: 700; flex-shrink: 0; }
+    .kicker-cat.is-controversy { color: var(--heat-red); }
+    .kicker-cat.is-breaking { color: var(--amber); }
+    .kicker-cat.is-financial { color: var(--bull-green); }
+
+    .card-headline {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(16px, 4.4vw, 20px);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-summary {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: clamp(12px, 3.2vw, 14px);
+      line-height: 1.44;
+      color: #CBD5E1;
+      letter-spacing: 0.005em;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .card-summary::-webkit-scrollbar { display: none; }
+
+    @media (min-width: 768px) {
+      .card-headline { font-size: clamp(18px, 2vw, 21.5px); }
+      .card-summary { font-size: 13.5px; line-height: 1.46; }
+    }
+
+    /* Segmented Heat Index Bar */
+    .heat-footer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border-slate);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .heat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .heat-label { color: var(--text-secondary); letter-spacing: 0.05em; }
+    .heat-value { color: var(--amber); }
+    .heat-value.is-extreme { color: var(--heat-red); }
+
+    .heat-segments {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 3px;
+      height: 6px;
+    }
+
+    .heat-seg { border-radius: 1px; background: #1E2430; }
+    .heat-seg.on-green { background: var(--bull-green); }
+    .heat-seg.on-amber { background: var(--amber); }
+    .heat-seg.on-red { background: var(--heat-red); }
+
+    .card-bottom-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .card-source-link {
+      color: var(--compute-cyan);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      font-weight: 700;
+      padding: 4px 0;
+      pointer-events: auto;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .card-source-link:hover {
+      color: #FFFFFF;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .card-brief-hint {
+      flex-shrink: 0;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Action Cluster */
+    .action-cluster {
+      flex-shrink: 0;
+      width: min(460px, 92vw);
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 46px 1fr 1fr 1fr 66px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .act-btn {
+      min-width: 44px;
+      min-height: 44px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1px solid var(--border-slate);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .act-btn:hover { background: var(--bg-surface-hover); border-color: var(--border-bright); }
+    .act-btn:active { transform: scale(0.96); }
+    .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .act-skip { border-color: rgba(255, 45, 55, 0.4); color: var(--heat-red); }
+    .act-skip:hover { background: var(--heat-red-dim); border-color: var(--heat-red); }
+
+    .act-prio { border-color: rgba(255, 157, 0, 0.45); color: var(--amber); }
+    .act-prio:hover { background: var(--amber-dim); border-color: var(--amber); }
+
+    .act-track { border-color: rgba(0, 229, 118, 0.4); color: var(--bull-green); }
+    .act-track:hover { background: var(--bull-green-dim); border-color: var(--bull-green); }
+
+    .act-brief { border-color: rgba(0, 210, 255, 0.4); color: var(--compute-cyan); }
+    .act-brief:hover { background: var(--compute-cyan-dim); border-color: var(--compute-cyan); }
+
+    .kbd-hint { font-size: 9.5px; opacity: 0.65; }
+
+    @media (max-width: 767px) {
+      .kbd-hint { display: none; }
+      .action-cluster { width: 100%; margin-top: 6px; grid-template-columns: 44px 1fr 1fr 1fr 58px; gap: 6px; }
+      .act-btn { height: 44px; font-size: 10.5px; }
+    }
+
+    /* Short-screen / Mobile Landscape Reflow Guard */
+    @media (max-height: 690px) {
+      .card-art { flex: 0 0 24%; min-height: 68px; max-height: 112px; }
+      .card-body { padding: 9px 12px; gap: 5px; }
+      .heat-footer { padding-top: 6px; gap: 4px; }
+    }
+
+    @media (max-height: 500px) {
+      .mobile-ticker-bar { display: none; }
+      .control-deck { padding: 4px 10px 2px; gap: 4px; }
+      .card-art { display: none; }
+      .action-cluster { margin-top: 4px; }
+    }
+
+    /* Empty Deck State */
+    .empty-deck {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-bright);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+    }
+
+    .empty-deck h3 { margin: 0; font-family: var(--font-display); font-size: 22px; color: var(--amber); }
+    .empty-deck p { margin: 0; font-size: 13px; color: var(--text-secondary); max-width: 340px; line-height: 1.5; }
+
+    /* Instant Live Wire Loading Skeleton */
+    .skeleton-card {
+      position: absolute;
+      inset: 0;
+      background: #12161F;
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      contain: layout style paint;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .skeleton-back {
+      position: absolute;
+      inset: 0;
+      background: #12161F;
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      transform: translate3d(0, 8px, 0) scale(0.965);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .skel-block {
+      background: linear-gradient(90deg, #171C28 0%, #232B3B 50%, #171C28 100%);
+      background-size: 200% 100%;
+      border-radius: 5px;
+      animation: skelPulse 1.15s ease-in-out infinite;
+    }
+
+    .skel-art {
+      flex: 0 0 32%;
+      max-height: 180px;
+      min-height: 82px;
+      width: 100%;
+      border-radius: 0;
+      border-bottom: 1px solid var(--border-slate);
+    }
+
+    .skel-body {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .skel-stack { display: flex; flex-direction: column; gap: 8px; }
+    .skel-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .skel-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+
+    @keyframes skelPulse {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .btn-primary-amber {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 6px;
+      border: none;
+      background: var(--amber);
+      color: #0B0D12;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .btn-primary-amber:hover { filter: brightness(1.08); }
+
+    .btn-ghost {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-bright);
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { border-color: var(--text-primary); }
+
+    .queue-jump-btn {
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--amber);
+      background: var(--amber-dim);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .queue-jump-btn:hover { background: var(--amber); color: #0B0D12; }
+
+    /* Responsive Drawers & Directory (Desktop: Right Slide-Over | Mobile: Bottom Sheet) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(6, 8, 12, 0.86);
+      display: none;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      width: 460px;
+      max-width: 45vw;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-slate);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-head {
+      flex-shrink: 0;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-slate);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-terminal);
+    }
+
+    .drawer-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-art {
+      height: 82px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-slate);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .drawer-art svg { width: 100%; height: 100%; display: block; }
+
+    .dossier-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .metric-cell {
+      background: #0D1017;
+      border: 1px solid var(--border-slate);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sparkline-box {
+      background: #0D1017;
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .source-origin-block {
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.07), rgba(255, 157, 0, 0.05));
+      border: 1px solid rgba(0, 210, 255, 0.38);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .source-origin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-origin-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--compute-cyan);
+    }
+
+    .source-verify-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--bull-green);
+      background: var(--bull-green-dim);
+      border: 1px solid rgba(0, 229, 118, 0.4);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .source-origin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      font-size: 12px;
+    }
+
+    .source-meta-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .source-meta-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .btn-source-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      height: 36px;
+      border-radius: 6px;
+      background: rgba(0, 210, 255, 0.14);
+      border: 1px solid var(--compute-cyan);
+      color: var(--compute-cyan);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-source-link:hover {
+      background: var(--compute-cyan);
+      color: #0B0D12;
+    }
+
+    .ratio-bar {
+      height: 10px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-terminal);
+      margin-top: 6px;
+    }
+
+    .ratio-verified { background: var(--bull-green); }
+    .ratio-heat { background: var(--heat-red); }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+
+    .drawer-foot {
+      flex-shrink: 0;
+      padding: 12px 18px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-slate);
+      background: var(--bg-terminal);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #0D1017;
+      border: 1px solid var(--border-slate);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text-primary);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .list-row:hover { border-color: var(--compute-cyan); background: var(--bg-surface-hover); }
+    .list-row-main { min-width: 0; flex: 1; }
+    .list-row-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary); margin-bottom: 3px; }
+    .list-row-title { font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .list-row-heat { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+    /* Directory Panel (Desktop Right Slide-Over / Mobile Bottom Sheet) */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(6, 8, 12, 0.88);
+      display: none;
+      align-items: stretch;
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .dir-modal {
+      width: 460px;
+      max-width: 45vw;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-bright);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .dir-head {
+      flex-shrink: 0;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-slate);
+      background: var(--bg-terminal);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dir-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .dir-search {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-bright);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .dir-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 16px max(14px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      align-content: start;
+    }
+
+    .dir-item {
+      padding: 10px 12px;
+      background: #0D1017;
+      border: 1px solid var(--border-slate);
+      border-radius: 6px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .dir-item:hover { border-color: var(--amber); background: var(--bg-surface-hover); }
+    .dir-item-top { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--amber); font-weight: 700; }
+    .dir-item-name { font-weight: 700; font-size: 13.5px; }
+    .dir-item-sub { font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    @media (max-width: 767px) {
+      .drawer-backdrop, .overlay-backdrop {
+        align-items: flex-end;
+        justify-content: stretch;
+      }
+      .drawer-panel, .dir-modal {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 85dvh;
+        border-left: none;
+        border-top: 1px solid var(--border-bright);
+        border-radius: 14px 14px 0 0;
+      }
+      .drawer-head, .dir-head { padding: 12px 14px; }
+      .drawer-body { padding: 10px 14px 14px; }
+      .dir-list {
+        grid-template-columns: 1fr;
+        padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+      }
+      .dossier-grid, .source-origin-grid { gap: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+      .swipe-card.animating { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-zone">
+        <span class="brand-logo">AI30 // LIVE AI WIRE</span>
+        <span class="brand-sub">Live Global AI Market &amp; Country Wire</span>
+      </div>
+
+      <div class="ticker-wrap" aria-label="Live AI market and country heat index ticker">
+        <div class="ticker-track" id="desktopTickerTrack"></div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn-header is-queue" id="openQueueBtn">QUEUE (<span id="queueCount">0</span>)</button>
+        <button type="button" class="btn-header" id="openDirectoryBtn">&#9776; DIRECTORY</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-ticker-bar" aria-hidden="true">
+    <div class="ticker-track" id="mobileTickerTrack"></div>
+  </div>
+
+  <section class="control-deck" aria-label="Intelligence feed controls">
+    <div class="mode-and-cats">
+      <div class="mode-toggle" role="tablist" aria-label="Primary intelligence mode">
+        <button type="button" class="mode-btn active" id="modeCompaniesBtn" data-mode="companies" role="tab" aria-selected="true">&#127970; COMPANIES (TOP 30)</button>
+        <button type="button" class="mode-btn" id="modeCountriesBtn" data-mode="countries" role="tab" aria-selected="false">&#127757; COUNTRIES (TOP 25)</button>
+      </div>
+
+      <div class="cat-tabs" id="categoryTabs" role="tablist" aria-label="Category filters">
+        <button type="button" class="cat-btn active" data-cat="ALL">ALL UPDATES</button>
+        <button type="button" class="cat-btn" data-cat="BREAKING">BREAKING NEWS</button>
+        <button type="button" class="cat-btn" data-cat="POLICY">RELEASES &amp; POLICY</button>
+        <button type="button" class="cat-btn" data-cat="FINANCIAL">FINANCIAL &amp; INVESTMENT</button>
+        <button type="button" class="cat-btn" data-cat="CONTROVERSY">SCANDALS &amp; CONTROVERSY</button>
+      </div>
+    </div>
+
+    <div class="filter-strip-wrap">
+      <button type="button" class="strip-arrow" id="stripLeftBtn" aria-label="Scroll entities left" title="Scroll left">&#8249;</button>
+      <div class="filter-strip" id="entityFilterStrip" aria-label="Quick entity filters"></div>
+      <button type="button" class="strip-arrow" id="stripRightBtn" aria-label="Scroll entities right" title="Scroll right">&#8250;</button>
+    </div>
+  </section>
+
+  <main class="main-stage-wrap">
+    <div class="deck-meta-bar">
+      <span id="activeFilterLabel">WIRE // TOP 30 AI COMPANIES</span>
+      <span id="deckRemainingLabel">0 / 0 CARDS</span>
+    </div>
+
+    <div class="deck-stage" id="deckStage"></div>
+
+    <div class="action-cluster" aria-label="Card swipe actions">
+      <button type="button" class="act-btn" id="btnRewind" title="Rewind (Z)">&#8634; <span class="kbd-hint">Z</span></button>
+      <button type="button" class="act-btn act-skip" id="btnSkip" title="Skip (Left Arrow)">SKIP <span class="kbd-hint">&#8592;</span></button>
+      <button type="button" class="act-btn act-prio" id="btnPrio" title="High Priority (Up Arrow)">&#9733; PRIO <span class="kbd-hint">&#8593;</span></button>
+      <button type="button" class="act-btn act-track" id="btnTrack" title="Track (Right Arrow)">TRACK <span class="kbd-hint">&#8594;</span></button>
+      <button type="button" class="act-btn act-brief" id="btnBrief" title="Open Brief (B)">BRIEF</button>
+    </div>
+  </main>
+
+  <!-- Queue Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="queueDrawer" role="dialog" aria-modal="true" aria-labelledby="queueDrawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div id="queueDrawerTitle" class="tabular" style="font-size: 12px; color: var(--compute-cyan); font-weight: 800;">UP NEXT ON WIRE</div>
+          <div class="tabular" style="font-size: 11px; color: var(--text-secondary);" id="queueDrawerSub">0 CARDS REMAINING</div>
+        </div>
+        <button type="button" class="btn-ghost" style="height:32px; padding:0 10px;" id="closeQueueBtn">CLOSE</button>
+      </div>
+      <div class="drawer-body" id="queueDrawerList"></div>
+    </div>
+  </div>
+
+  <!-- Deep Dive Intelligence Drawer -->
+  <div class="drawer-backdrop" id="briefDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeadline">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div class="tabular" style="font-size: 11px; color: var(--amber); font-weight: 700;" id="drawerMeta">INTELLIGENCE BRIEF</div>
+          <div class="tabular" style="font-size: 11px; color: var(--text-secondary);" id="drawerSource">--</div>
+        </div>
+        <button type="button" class="btn-ghost" style="height: 32px; padding: 0 10px;" id="closeDrawerBtn">CLOSE [ESC]</button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-art" id="drawerArt"></div>
+        <h2 style="margin:0; font-family: var(--font-display); font-size: 22px; line-height: 1.12;" id="drawerHeadline">--</h2>
+
+        <div class="source-origin-block" id="drawerSourceOrigin"></div>
+
+        <div class="dossier-grid" id="drawerMetrics"></div>
+
+        <p style="margin:0; font-size: 13.5px; line-height: 1.52; color: #CBD5E1;" id="drawerSummary">--</p>
+
+        <div class="sparkline-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="tabular" style="font-size:11px; color:var(--text-secondary); font-weight:700;">7-DAY SENTIMENT VOLATILITY SPARKLINE</span>
+            <span class="tabular" style="font-size:11px; color:var(--compute-cyan); font-weight:700;" id="drawerSparkPeak">PEAK --</span>
+          </div>
+          <div id="drawerSparkline"></div>
+        </div>
+
+        <div class="sparkline-box">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700;" class="tabular">
+            <span style="color: var(--bull-green)" id="drawerVerifiedLbl">FACT-CHECKED SIGNAL --%</span>
+            <span style="color: var(--heat-red)" id="drawerSensationalLbl">SENSATIONALISM / HEAT --%</span>
+          </div>
+          <div class="ratio-bar">
+            <div class="ratio-verified" id="drawerVerifiedBar" style="width:70%"></div>
+            <div class="ratio-heat" id="drawerSensationalBar" style="width:30%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="tabular" style="font-size:11px; color:var(--amber); font-weight:700; margin-bottom:8px;">KEY TERMINAL TAKEAWAYS</div>
+          <ul class="bullet-list" id="drawerBullets"></ul>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="act-btn act-skip" id="drawerSkipBtn">SKIP</button>
+        <button type="button" class="act-btn act-prio" id="drawerPrioBtn">&#9733; PRIO</button>
+        <button type="button" class="act-btn act-track" id="drawerTrackBtn">TRACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Searchable Directory Modal -->
+  <div class="overlay-backdrop" id="directoryModal" role="dialog" aria-modal="true" aria-labelledby="dirModalTitle">
+    <div class="dir-modal">
+      <div class="dir-head">
+        <div class="dir-top">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 id="dirModalTitle" style="margin:0; font-family:var(--font-display); font-size:22px; color:var(--amber);">AI30 GLOBAL DIRECTORY</h2>
+            <div class="mode-toggle" style="padding:2px;">
+              <button type="button" class="mode-btn active" style="height:28px; padding:0 10px; font-size:11px;" id="dirTabCompanies">COMPANIES (30)</button>
+              <button type="button" class="mode-btn" style="height:28px; padding:0 10px; font-size:11px;" id="dirTabCountries">COUNTRIES (25)</button>
+            </div>
+          </div>
+          <button type="button" class="btn-ghost" style="height:32px; padding:0 10px;" id="closeDirBtn">CLOSE</button>
+        </div>
+        <input type="text" class="dir-search" id="dirSearchInput" placeholder="Search by name, rank (#1-#30), ticker (NVDA, PRIVATE), or ISO code (US, AE, SG)..." autocomplete="off" />
+      </div>
+      <div class="dir-list" id="dirList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var COMPANIES = [
+        { id: 'c1', rank: 1, name: 'Apple', ticker: 'AAPL', valuationUsdB: 4780, valuation: '$4.78T', hq: 'Cupertino, CA, US', focus: 'On-Device Apple Intelligence & M-Series PCC', c1: '#E2E8F0', c2: '#94A3B8', bg: '#131720', motif: 'rings', url: 'https://www.apple.com/newsroom/' },
+        { id: 'c2', rank: 2, name: 'Alphabet / Google', ticker: 'GOOGL', valuationUsdB: 3380, valuation: '$3.38T', hq: 'Mountain View, CA, US', focus: 'Gemini Frontier Models & TPU Ironwood', c1: '#4285F4', c2: '#34A853', c3: '#FBBC05', c4: '#EA4335', bg: '#0E131D', motif: 'spectrum', url: 'https://blog.google/technology/ai/' },
+        { id: 'c4', rank: 3, name: 'NVIDIA', ticker: 'NVDA', valuationUsdB: 3310, valuation: '$3.31T', hq: 'Santa Clara, CA, US', focus: 'Rubin GPUs, NVLink & CUDA Stack', c1: '#76B900', c2: '#B8F22E', bg: '#0D150A', motif: 'wafer', url: 'https://nvidianews.nvidia.com/' },
+        { id: 'c3', rank: 4, name: 'Microsoft', ticker: 'MSFT', valuationUsdB: 3260, valuation: '$3.26T', hq: 'Redmond, WA, US', focus: 'Azure AI Foundry & Enterprise Copilot', c1: '#F25022', c2: '#7FBA00', c3: '#00A4EF', c4: '#FFB900', bg: '#0F141D', motif: 'panes', url: 'https://news.microsoft.com/' },
+        { id: 'c5', rank: 5, name: 'Amazon', ticker: 'AMZN', valuationUsdB: 2690, valuation: '$2.69T', hq: 'Seattle, WA, US', focus: 'AWS Trainium3 & Nova Foundation Suite', c1: '#FF9900', c2: '#38BDF8', bg: '#15120C', motif: 'arc', url: 'https://www.aboutamazon.com/news' },
+        { id: 'c6', rank: 6, name: 'TSMC', ticker: 'TSM', valuationUsdB: 2200, valuation: '$2.20T', hq: 'Hsinchu, TW', focus: '2nm GAA & CoWoS-L Advanced Packaging', c1: '#C8102E', c2: '#F59E0B', bg: '#180E12', motif: 'wafer', url: 'https://pr.tsmc.com/english/latest-news' },
+        { id: 'c7', rank: 7, name: 'SpaceX incl. xAI', ticker: 'SPCX', valuationUsdB: 2070, valuation: '$2.07T', hq: 'Hawthorne, CA / Memphis, US', focus: 'Colossus 200K+ GPU Cluster & Grok', c1: '#38BDF8', c2: '#E2E8F0', bg: '#0B121D', motif: 'orbit', url: 'https://x.ai/news' },
+        { id: 'c8', rank: 8, name: 'Anthropic', ticker: 'ANT', valuationUsdB: 1840, valuation: '$1.84T', hq: 'San Francisco, CA, US', focus: 'Claude Constitutional Safety & Agents', c1: '#D97757', c2: '#F3A683', bg: '#1A1210', motif: 'prism', url: 'https://www.anthropic.com/news' },
+        { id: 'c9', rank: 9, name: 'Meta Platforms', ticker: 'META', valuationUsdB: 1800, valuation: '$1.80T', hq: 'Menlo Park, CA, US', focus: 'Llama Open-Weight & Reality AI', c1: '#0668E1', c2: '#38BDF8', bg: '#0B1424', motif: 'infinity', url: 'https://about.fb.com/news/' },
+        { id: 'c10', rank: 10, name: 'Broadcom', ticker: 'AVGO', valuationUsdB: 1570, valuation: '$1.57T', hq: 'Palo Alto / San Jose, CA, US', focus: 'Custom AI XPUs & Tomahawk Ethernet', c1: '#CC092F', c2: '#FB7185', bg: '#190C11', motif: 'grid', url: 'https://investors.broadcom.com/' },
+        { id: 'c11', rank: 11, name: 'Tesla', ticker: 'TSLA', valuationUsdB: 1490, valuation: '$1.49T', hq: 'Austin, TX, US', focus: 'FSD Neural Net & Optimus Humanoids', c1: '#E82127', c2: '#94A3B8', bg: '#180C0E', motif: 'vectors', url: 'https://ir.tesla.com/' },
+        { id: 'c12', rank: 12, name: 'OpenAI', ticker: 'PRIVATE', valuationUsdB: 852, valuation: '$852B', hq: 'San Francisco, CA, US', focus: 'Frontier Reasoning & Stargate Clusters', c1: '#10A37F', c2: '#34D399', bg: '#091915', motif: 'hex', url: 'https://openai.com/news/' },
+        { id: 'c13', rank: 13, name: 'Palantir', ticker: 'PLTR', valuationUsdB: 469, valuation: '$469B', hq: 'Denver, CO, US', focus: 'AIP Defense & Enterprise Ontology', c1: '#E2E8F0', c2: '#00D2FF', bg: '#0D1219', motif: 'radar', url: 'https://investors.palantir.com/' },
+        { id: 'c14', rank: 14, name: 'Oracle', ticker: 'ORCL', valuationUsdB: 377, valuation: '$377B', hq: 'Austin, TX, US', focus: 'OCI Bare-Metal GPU Superclusters', c1: '#F80000', c2: '#FCA5A5', bg: '#190C0C', motif: 'bars', url: 'https://www.oracle.com/news/' },
+        { id: 'c15', rank: 15, name: 'IBM', ticker: 'IBM', valuationUsdB: 256, valuation: '$256B', hq: 'Armonk, NY, US', focus: 'Granite Enterprise & Quantum-Safe AI', c1: '#0F62FE', c2: '#78A9FF', bg: '#0A1324', motif: 'ibm8', url: 'https://newsroom.ibm.com/' },
+        { id: 'c16', rank: 16, name: 'Alibaba', ticker: 'BABA', valuationUsdB: 208, valuation: '$208B', hq: 'Hangzhou, CN', focus: 'Qwen Open Models & Cloud AI', c1: '#FF6A00', c2: '#FDBA74', bg: '#1A1109', motif: 'nodes', url: 'https://www.alibabagroup.com/en-US/document-center' },
+        { id: 'c17', rank: 17, name: 'Databricks', ticker: 'PRIVATE', valuationUsdB: 190, valuation: '$190B', hq: 'San Francisco, CA, US', focus: 'Mosaic AI & Lakehouse Data Intelligence', c1: '#FF3621', c2: '#FB923C', bg: '#1B0E0C', motif: 'prism', url: 'https://www.databricks.com/company/newsroom' },
+        { id: 'c18', rank: 18, name: 'Waymo', ticker: 'PRIVATE', valuationUsdB: 126, valuation: '$126B', hq: 'Mountain View, CA, US', focus: '6th-Gen Autonomous Driver Fleets', c1: '#00E5A3', c2: '#00D2FF', bg: '#09181A', motif: 'vectors', url: 'https://waymo.com/blog/' },
+        { id: 'c19', rank: 19, name: 'Cambricon Technologies', ticker: '688256.SS', valuationUsdB: 88, valuation: '$88B', hq: 'Beijing / Shanghai, CN', focus: 'Domestic MLU AI Accelerators', c1: '#6366F1', c2: '#A5B4FC', bg: '#0F1022', motif: 'wafer', url: 'https://www.reuters.com/technology/artificial-intelligence/' },
+        { id: 'c20', rank: 20, name: 'Adobe', ticker: 'ADBE', valuationUsdB: 79, valuation: '$79B', hq: 'San Jose, CA, US', focus: 'Firefly Commercial Generative Suite', c1: '#FA0F00', c2: '#FB7185', bg: '#1A0B0D', motif: 'prism', url: 'https://news.adobe.com/' },
+        { id: 'c21', rank: 21, name: 'DeepSeek', ticker: 'PRIVATE', valuationUsdB: 50, valuation: '$50B', hq: 'Hangzhou, CN', focus: 'MoE Low-Cost Reasoning Frontier', c1: '#2563EB', c2: '#60A5FA', bg: '#0A1324', motif: 'nodes', url: 'https://www.deepseek.com/' },
+        { id: 'c22', rank: 22, name: 'Cognition', ticker: 'PRIVATE', valuationUsdB: 48, valuation: '$48B', hq: 'San Francisco, CA, US', focus: 'Devin Autonomous Software Agents', c1: '#7C3AED', c2: '#22D3EE', bg: '#130E22', motif: 'grid', url: 'https://cognition.ai/blog' },
+        { id: 'c23', rank: 23, name: 'Figure AI', ticker: 'PRIVATE', valuationUsdB: 39, valuation: '$39B', hq: 'San Jose, CA, US', focus: 'Helix VLA Humanoid Robotics', c1: '#D4D4D8', c2: '#38BDF8', bg: '#11141B', motif: 'rings', url: 'https://www.figure.ai/news' },
+        { id: 'c28', rank: 24, name: 'Cerebras Systems', ticker: 'CBRS', valuationUsdB: 34, valuation: '$34B', hq: 'Sunnyvale, CA, US', focus: 'Wafer-Scale CS-3 Inference', c1: '#F97316', c2: '#FACC15', bg: '#1A1109', motif: 'wafer', url: 'https://www.cerebras.ai/newsroom' },
+        { id: 'c24', rank: 25, name: 'Perplexity', ticker: 'PRIVATE', valuationUsdB: 32, valuation: '$32B', hq: 'San Francisco, CA, US', focus: 'Real-Time Answer Engine & Comet', c1: '#20808D', c2: '#5EEAD4', bg: '#0A181B', motif: 'hex', url: 'https://www.perplexity.ai/hub' },
+        { id: 'c25', rank: 26, name: 'Safe Superintelligence / SSI', ticker: 'PRIVATE', valuationUsdB: 32, valuation: '$32B', hq: 'Palo Alto, CA / Tel Aviv, IL', focus: 'Pure Safe Superintelligence Lab', c1: '#F8FAFC', c2: '#FBBF24', bg: '#12151E', motif: 'orbit', url: 'https://ssi.inc/' },
+        { id: 'c27', rank: 27, name: 'Z.AI / Zhipu', ticker: '2513.HK', valuationUsdB: 31, valuation: '$31B', hq: 'Beijing, CN', focus: 'GLM Multimodal & Agent Stack', c1: '#3B82F6', c2: '#93C5FD', bg: '#0B1424', motif: 'grid', url: 'https://www.zhipuai.cn/en/' },
+        { id: 'c26', rank: 28, name: 'Scale AI', ticker: 'PRIVATE', valuationUsdB: 29, valuation: '$29B', hq: 'San Francisco, CA, US', focus: 'Frontier RLHF & Defense Evaluation', c1: '#A855F7', c2: '#EC4899', bg: '#160E20', motif: 'radar', url: 'https://scale.com/blog' },
+        { id: 'c30', rank: 29, name: 'CoreWeave', ticker: 'CRWV', valuationUsdB: 29, valuation: '$29B', hq: 'Livingston, NJ, US', focus: 'Hyperscale GPU Cloud Neocloud', c1: '#00D2FF', c2: '#3B82F6', bg: '#091622', motif: 'nodes', url: 'https://www.coreweave.com/news' },
+        { id: 'c29', rank: 30, name: 'Mistral AI', ticker: 'PRIVATE', valuationUsdB: 24, valuation: '$24B', hq: 'Paris, FR', focus: 'European Frontier Open Models', c1: '#F59E0B', c2: '#EF4444', bg: '#1A120A', motif: 'bars', url: 'https://mistral.ai/news/' }
+      ];
+
+      var COUNTRIES = [
+        { id: 'n1', rank: 1, name: 'United States', code: 'US', investmentUsdB: 471, investment: '$471B', hq: 'Washington, DC / Silicon Valley, US', tier: 'TIER 1', focus: '5,427+ data centers, $471B known AI capital, frontier labs', c1: '#B22234', c2: '#3C3B6E', c3: '#F8FAFC' },
+        { id: 'n2', rank: 2, name: 'China', code: 'CN', investmentUsdB: 119, investment: '$119B', hq: 'Beijing / Hangzhou, CN', tier: 'TIER 1', focus: 'Open-weight LLMs, $119B state & private AI capital, robotics', c1: '#DE2910', c2: '#FFDE00', c3: '#991B1B' },
+        { id: 'n3', rank: 3, name: 'United Kingdom', code: 'GB', investmentUsdB: 28, investment: '$28B', hq: 'London, UK', tier: 'TIER 1', focus: 'AI Safety Institute, $28B AI commitments, sovereign compute', c1: '#012169', c2: '#C8102E', c3: '#F8FAFC' },
+        { id: 'n12', rank: 4, name: 'Canada', code: 'CA', investmentUsdB: 15, investment: '$15B', hq: 'Toronto / Montreal, CA', tier: 'TIER 2', focus: 'Deep learning institutes, $15B compute & R&D capital', c1: '#FF0000', c2: '#F8FAFC', c3: '#991B1B' },
+        { id: 'n20', rank: 5, name: 'Israel', code: 'IL', investmentUsdB: 13, investment: '$13B', hq: 'Tel Aviv / Haifa, IL', tier: 'TIER 2', focus: 'Startup & VC density per capita, cyber & chip AI ($13B)', c1: '#0038B8', c2: '#F8FAFC', c3: '#60A5FA' },
+        { id: 'n11', rank: 6, name: 'Germany', code: 'DE', investmentUsdB: 13, investment: '$13B', hq: 'Berlin / Munich, DE', tier: 'TIER 2', focus: 'Industrial & auto AI automation, $13B AI commitments', c1: '#DD0000', c2: '#FFCE00', c3: '#334155' },
+        { id: 'n21', rank: 7, name: 'India', code: 'IN', investmentUsdB: 11, investment: '$11B', hq: 'New Delhi / Bengaluru, IN', tier: 'TIER 1', focus: 'IndiaAI Mission compute, $11B private & sovereign capital', c1: '#FF9933', c2: '#138808', c3: '#000080' },
+        { id: 'n9', rank: 8, name: 'France', code: 'FR', investmentUsdB: 11, investment: '$11B', hq: 'Paris, FR', tier: 'TIER 1', focus: 'France 2030, Mistral hub, nuclear compute ($11B)', c1: '#0055A4', c2: '#EF4135', c3: '#F8FAFC' },
+        { id: 'n7', rank: 9, name: 'South Korea', code: 'KR', investmentUsdB: 9, investment: '$9B', hq: 'Seoul, KR', tier: 'TIER 1', focus: '#1 AI patents per capita, HBM memory leadership ($9B)', c1: '#CD2E3A', c2: '#0047A0', c3: '#F8FAFC' },
+        { id: 'n4', rank: 10, name: 'Singapore', code: 'SG', investmentUsdB: 7, investment: '$7B', hq: 'Singapore, SG', tier: 'TIER 1', focus: '64.3% working-age adoption, NAIS 2.0, governance ($7B)', c1: '#EF3340', c2: '#F8FAFC', c3: '#991B1B' },
+        { id: 'n5', rank: 11, name: 'United Arab Emirates', code: 'AE', investmentUsdB: 6.8, investment: '$6.8B', hq: 'Abu Dhabi / Dubai, AE', tier: 'TIER 1', focus: '73.3% working-age adoption, sovereign compute, G42/MGX', c1: '#00732F', c2: '#FF0000', c3: '#F8FAFC' },
+        { id: 'n23', rank: 12, name: 'Saudi Arabia', code: 'SA', investmentUsdB: 6.5, investment: '$6.5B', hq: 'Riyadh, SA', tier: 'TIER 1', focus: 'Sovereign AI funds, ALLAM Arabic LLMs, mega-city compute', c1: '#006C35', c2: '#F8FAFC', c3: '#10B981' },
+        { id: 'n10', rank: 13, name: 'Japan', code: 'JP', investmentUsdB: 6.2, investment: '$6.2B', hq: 'Tokyo, JP', tier: 'TIER 2', focus: 'Chip equipment & materials, Rapidus 2nm push, robotics', c1: '#BC002D', c2: '#F8FAFC', c3: '#64748B' },
+        { id: 'n6', rank: 14, name: 'Taiwan', code: 'TW', investmentUsdB: 5.8, investment: '$5.8B', hq: 'Taipei / Hsinchu, TW', tier: 'TIER 1', focus: 'TSMC foundry dominance, CoWoS packaging, fab buildouts', c1: '#FE0000', c2: '#000095', c3: '#F8FAFC' },
+        { id: 'n8', rank: 15, name: 'Netherlands', code: 'NL', investmentUsdB: 4.9, investment: '$4.9B', hq: 'Amsterdam / Eindhoven, NL', tier: 'TIER 2', focus: 'ASML EUV monopoly, 33.2% enterprise adoption, diplomacy', c1: '#AE1C28', c2: '#21468B', c3: '#F8FAFC' },
+        { id: 'n19', rank: 16, name: 'Switzerland', code: 'CH', investmentUsdB: 4.6, investment: '$4.6B', hq: 'Zurich / Lugano, CH', tier: 'TIER 2', focus: 'Robotics & embodied AI, Swiss AI Alps, deep-tech hubs', c1: '#FF0000', c2: '#F8FAFC', c3: '#94A3B8' },
+        { id: 'n15', rank: 17, name: 'Sweden', code: 'SE', investmentUsdB: 4.1, investment: '$4.1B', hq: 'Stockholm, SE', tier: 'TIER 2', focus: '35.0% enterprise adoption, AI Sweden, telecom & compute', c1: '#006AA7', c2: '#FECC02', c3: '#F8FAFC' },
+        { id: 'n14', rank: 18, name: 'Finland', code: 'FI', investmentUsdB: 3.7, investment: '$3.7B', hq: 'Helsinki / Kajaani, FI', tier: 'TIER 2', focus: '37.8% enterprise adoption, LUMI supercomputing, public AI', c1: '#002F6C', c2: '#F8FAFC', c3: '#38BDF8' },
+        { id: 'n13', rank: 19, name: 'Denmark', code: 'DK', investmentUsdB: 3.4, investment: '$3.4B', hq: 'Copenhagen, DK', tier: 'TIER 2', focus: '42.0% enterprise adoption, Gefion, green data centers', c1: '#C8102E', c2: '#F8FAFC', c3: '#7F1D1D' },
+        { id: 'n17', rank: 20, name: 'Norway', code: 'NO', investmentUsdB: 3.1, investment: '$3.1B', hq: 'Oslo, NO', tier: 'TIER 2', focus: '49.4% public usage, hydropower compute, oil-fund AI tech', c1: '#BA0C2F', c2: '#00205B', c3: '#F8FAFC' },
+        { id: 'n16', rank: 21, name: 'Ireland', code: 'IE', investmentUsdB: 2.9, investment: '$2.9B', hq: 'Dublin, IE', tier: 'TIER 2', focus: '49.9% adoption, EU AI lab HQ hub, grid moratoriums', c1: '#169B62', c2: '#FF883E', c3: '#F8FAFC' },
+        { id: 'n18', rank: 22, name: 'Belgium', code: 'BE', investmentUsdB: 2.5, investment: '$2.5B', hq: 'Brussels / Leuven, BE', tier: 'TIER 3', focus: '34.5% business adoption, imec sub-2nm, EU AI Office', c1: '#FAE042', c2: '#ED2939', c3: '#334155' },
+        { id: 'n22', rank: 23, name: 'Qatar', code: 'QA', investmentUsdB: 2.2, investment: '$2.2B', hq: 'Doha, QA', tier: 'TIER 3', focus: '43.5% adoption, sovereign compute, Fanar Arabic LLMs', c1: '#8D1B3D', c2: '#F8FAFC', c3: '#F59E0B' },
+        { id: 'n24', rank: 24, name: 'Malaysia', code: 'MY', investmentUsdB: 1.9, investment: '$1.9B', hq: 'Kuala Lumpur / Johor, MY', tier: 'TIER 3', focus: 'SEA AI data center capital, Johor hyperscale buildout', c1: '#010066', c2: '#CC0001', c3: '#FFCC00' },
+        { id: 'n25', rank: 25, name: 'Vietnam', code: 'VN', investmentUsdB: 1.4, investment: '$1.4B', hq: 'Hanoi / Ho Chi Minh City, VN', tier: 'TIER 3', focus: 'AI hardware supply chain, OSAT chip packaging, R&D talent', c1: '#DA251D', c2: '#FFFF00', c3: '#991B1B' }
+      ];
+
+      // Strictly sort descending by numeric valuation / AI investment and assign live ranks
+      COMPANIES.forEach(function (c, idx) { c._seedIdx = idx; });
+      COMPANIES.sort(function (a, b) {
+        if (b.valuationUsdB !== a.valuationUsdB) return b.valuationUsdB - a.valuationUsdB;
+        return a._seedIdx - b._seedIdx;
+      });
+      COMPANIES.forEach(function (c, idx) { c.rank = idx + 1; });
+
+      COUNTRIES.forEach(function (n, idx) { n._seedIdx = idx; });
+      COUNTRIES.sort(function (a, b) {
+        if (b.investmentUsdB !== a.investmentUsdB) return b.investmentUsdB - a.investmentUsdB;
+        return a._seedIdx - b._seedIdx;
+      });
+      COUNTRIES.forEach(function (n, idx) { n.rank = idx + 1; });
+
+      // Live news only — never seed or persist stale yesterday articles
+      var COMPANY_NEWS = [];
+      var COUNTRY_NEWS = [];
+
+      // State Management (ephemeral in-memory session; never restored from localStorage)
+      var state = {
+        mode: 'companies', // 'companies' | 'countries'
+        category: 'ALL',     // 'ALL' | 'BREAKING' | 'POLICY' | 'FINANCIAL' | 'CONTROVERSY'
+        entityFilter: 'ALL', // 'ALL' or entityId
+        trackedIds: [],
+        skippedIds: [],
+        prioIds: [],
+        priorityTopId: null,
+        history: [],         // { id, action }
+        dirTab: 'companies',
+        dirQuery: '',
+        activeBriefId: null,
+        isLoadingLive: true,
+        lastLiveFetchStartedAt: 0,
+        lastLiveSuccessAt: 0
+      };
+
+      // Lookup maps
+      var companyById = {};
+      COMPANIES.forEach(function (c) { companyById[c.id] = c; });
+      var countryById = {};
+      COUNTRIES.forEach(function (n) { countryById[n.id] = n; });
+
+      function getEntity(item) {
+        return companyById[item.entityId] || countryById[item.entityId];
+      }
+
+      function itemMatchesEntity(item, entityId) {
+        if (!item || !entityId || entityId === 'ALL') return true;
+        if (item.entityId === entityId) return true;
+        if (Array.isArray(item.matchedEntityIds) && item.matchedEntityIds.indexOf(entityId) !== -1) return true;
+        return false;
+      }
+
+      // Strict verification guardrail: require direct https:// publisher URL (no search fallbacks)
+      function isValidVerifiedSourceUrl(url) {
+        if (typeof url !== 'string') return false;
+        var clean = url.trim();
+        return /^https:\/\//i.test(clean) &&
+          clean.indexOf('google.com/search') === -1 &&
+          clean.indexOf('news.google.com') === -1 &&
+          clean.indexOf('/sponsored-') === -1;
+      }
+
+      // Layer 1: Exact URL Normalization (strips protocol, www., hash, trailing slashes, tracking params)
+      var TRACKING_PARAM_RE = /^(utm_[a-z0-9_]*|ref|ref_src|fbclid|gclid|igshid|msclkid|guccounter|guce_referrer|guce_referrer_sig|ocid|ncid|smid|taid|mc_cid|mc_eid|cmpid|cmp|icid|syn-[a-z0-9]+|outputtype|__twitter_impression|at_medium|at_campaign|s_cid|source|campaign)$/i;
+
+      function normalizeSourceUrl(url) {
+        if (!url) return '';
+        var raw = String(url).trim();
+        try {
+          var parsed = new URL(raw);
+          var host = parsed.hostname.toLowerCase().replace(/^(www|m|amp)\./, '');
+          var path = (parsed.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+          var kept = [];
+          parsed.searchParams.forEach(function (val, key) {
+            if (!TRACKING_PARAM_RE.test(key)) {
+              kept.push(encodeURIComponent(key.toLowerCase()) + '=' + encodeURIComponent(val));
+            }
+          });
+          kept.sort();
+          return host + path + (kept.length ? ('?' + kept.join('&')) : '');
+        } catch (_) {
+          return raw
+            .replace(/^https?:\/\//i, '')
+            .replace(/^(www|m|amp)\./i, '')
+            .split('#')[0]
+            .split('?')[0]
+            .replace(/\/+$/, '')
+            .toLowerCase();
+        }
+      }
+
+      // Layer 2: Headline Normalization & Near-Duplicate Clustering
+      var HEADLINE_STOP_WORDS = {
+        the: 1, a: 1, an: 1, in: 1, on: 1, of: 1, to: 1, for: 1, with: 1,
+        and: 1, as: 1, by: 1, at: 1, from: 1, is: 1, are: 1, says: 1,
+        report: 1, breaking: 1, was: 1, were: 1, be: 1, been: 1, has: 1,
+        have: 1, had: 1, its: 1, it: 1, that: 1, this: 1, new: 1, after: 1,
+        over: 1, into: 1, about: 1, more: 1, now: 1, out: 1, will: 1,
+        would: 1, could: 1, may: 1, amid: 1, how: 1, why: 1, what: 1,
+        his: 1, her: 1, their: 1, our: 1, your: 1, than: 1, up: 1, off: 1,
+        but: 1, not: 1, no: 1, can: 1, all: 1, just: 1, also: 1, vs: 1
+      };
+
+      var GENERIC_STORY_TOKENS = {
+        ai: 1, model: 1, models: 1, tech: 1, company: 1, companies: 1,
+        news: 1, update: 1, updates: 1, launch: 1, launches: 1, announce: 1,
+        announces: 1, reveals: 1, unveil: 1, unveils: 1, plans: 1, plan: 1,
+        tool: 1, tools: 1, app: 1, apps: 1, data: 1, cloud: 1, global: 1,
+        google: 1, openai: 1, nvidia: 1, microsoft: 1, amazon: 1, apple: 1,
+        meta: 1, anthropic: 1, tesla: 1, china: 1, chinese: 1, us: 1, uk: 1
+      };
+
+      function getNormalizedHeadlineInfo(headline) {
+        var cleaned = String(headline || '')
+          .toLowerCase()
+          .replace(/['\u2019]s\b/g, '')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        var rawParts = cleaned ? cleaned.split(' ') : [];
+        var tokens = new Set();
+        var specificTokens = [];
+        for (var i = 0; i < rawParts.length; i++) {
+          var w = rawParts[i];
+          if (w.length < 2 || HEADLINE_STOP_WORDS[w]) continue;
+          if (!tokens.has(w)) {
+            tokens.add(w);
+            if (!GENERIC_STORY_TOKENS[w]) specificTokens.push(w);
+          }
+        }
+        return {
+          text: cleaned,
+          tokens: tokens,
+          specificCount: specificTokens.length,
+          specificSet: new Set(specificTokens)
+        };
+      }
+
+      function getSourceAuthorityScore(item) {
+        var host = getHostname(item && item.sourceUrl ? item.sourceUrl : '').toLowerCase();
+        if (/(^|\.)(apple\.com|blog\.google|nvidianews\.nvidia\.com|blogs\.nvidia\.com|news\.microsoft\.com|aboutamazon\.com|pr\.tsmc\.com|x\.ai|anthropic\.com|about\.fb\.com|investors\.broadcom\.com|ir\.tesla\.com|openai\.com|investors\.palantir\.com|oracle\.com|newsroom\.ibm\.com|databricks\.com|waymo\.com|news\.adobe\.com|deepseek\.com|cognition\.ai|figure\.ai|cerebras\.ai|perplexity\.ai|scale\.com|coreweave\.com|mistral\.ai)$/.test(host)) {
+          return 5;
+        }
+        if (/(^|\.)(reuters\.com|bloomberg\.com|ft\.com|cnbc\.com|wsj\.com|apnews\.com)$/.test(host)) {
+          return 4;
+        }
+        if (/(^|\.)(techcrunch\.com|theverge\.com|wired\.com|arstechnica\.com|technologyreview\.com|scmp\.com|bbc\.com|bbc\.co\.uk|semafor\.com)$/.test(host)) {
+          return 3;
+        }
+        if (/(^|\.)(siliconangle\.com|datacenterdynamics\.com|theregister\.com|tomshardware\.com|tech\.eu|zdnet\.com|siliconrepublic\.com)$/.test(host)) {
+          return 2;
+        }
+        return 1;
+      }
+
+      function areHeadlineInfosDuplicate(infoA, infoB, sameEntity) {
+        if (!infoA || !infoB) return false;
+        if (infoA.text && infoA.text === infoB.text) return true;
+        var aTok = infoA.tokens;
+        var bTok = infoB.tokens;
+        if (aTok.size === 0 || bTok.size === 0) return false;
+
+        var overlap = 0;
+        var specificOverlap = 0;
+        aTok.forEach(function (w) {
+          if (bTok.has(w)) {
+            overlap++;
+            if (infoA.specificSet.has(w) && infoB.specificSet.has(w)) {
+              specificOverlap++;
+            }
+          }
+        });
+
+        var union = aTok.size + bTok.size - overlap;
+        var jaccard = union > 0 ? (overlap / union) : 0;
+        if (jaccard >= 0.55) return true;
+
+        // Same entity + >= 3 shared meaningful keywords (with >= 2 story-specific words to avoid unrelated company collisions)
+        if (sameEntity && overlap >= 3 && (specificOverlap >= 2 || jaccard >= 0.4)) {
+          return true;
+        }
+        return false;
+      }
+
+      // Layer 3: Strict Multi-Layer Deduplication (keeps highest-authority / newest copy of each story)
+      function deduplicateStories(items) {
+        if (!items || items.length === 0) return [];
+        var ranked = items.slice().sort(function (a, b) {
+          var authDiff = getSourceAuthorityScore(b) - getSourceAuthorityScore(a);
+          if (authDiff !== 0) return authDiff;
+          var timeDiff = getItemTimestampMs(b) - getItemTimestampMs(a);
+          if (timeDiff !== 0) return timeDiff;
+          return (b.heat || 0) - (a.heat || 0);
+        });
+
+        var seenIds = new Set();
+        var seenUrls = new Set();
+        var urlToAcceptedIdx = new Map();
+        var accepted = [];
+        var acceptedMeta = [];
+
+        function mergeEntityTags(targetIdx, srcItem) {
+          if (!srcItem || !Array.isArray(srcItem.matchedEntityIds)) return;
+          var targetArr = accepted[targetIdx].matchedEntityIds
+            ? accepted[targetIdx].matchedEntityIds.slice()
+            : [accepted[targetIdx].entityId];
+          for (var m = 0; m < srcItem.matchedEntityIds.length; m++) {
+            if (targetArr.indexOf(srcItem.matchedEntityIds[m]) === -1) {
+              targetArr.push(srcItem.matchedEntityIds[m]);
+            }
+          }
+          accepted[targetIdx].matchedEntityIds = targetArr;
+        }
+
+        for (var i = 0; i < ranked.length; i++) {
+          var item = ranked[i];
+          if (!item) continue;
+          if (item.id && seenIds.has(item.id)) continue;
+
+          var normUrl = normalizeSourceUrl(item.sourceUrl);
+          if (!normUrl) continue;
+          if (seenUrls.has(normUrl)) {
+            if (urlToAcceptedIdx.has(normUrl)) {
+              mergeEntityTags(urlToAcceptedIdx.get(normUrl), item);
+            }
+            continue;
+          }
+
+          var hInfo = getNormalizedHeadlineInfo(item.headline);
+          var isDup = false;
+          for (var j = 0; j < acceptedMeta.length; j++) {
+            var acc = acceptedMeta[j];
+            var sameEntity = item.entityId === acc.entityId;
+            if (areHeadlineInfosDuplicate(hInfo, acc.hInfo, sameEntity)) {
+              mergeEntityTags(j, item);
+              isDup = true;
+              break;
+            }
+          }
+          if (isDup) continue;
+
+          if (item.id) seenIds.add(item.id);
+          seenUrls.add(normUrl);
+          urlToAcceptedIdx.set(normUrl, accepted.length);
+          accepted.push(item);
+          acceptedMeta.push({ entityId: item.entityId, hInfo: hInfo });
+        }
+
+        return sortFeedNewestFirst(accepted);
+      }
+
+      function filterVerifiedItems(rawItems) {
+        return (rawItems || []).filter(function (item) {
+          return item &&
+            item.sourceUrl &&
+            isValidVerifiedSourceUrl(item.sourceUrl) &&
+            !!(companyById[item.entityId] || countryById[item.entityId]);
+        });
+      }
+
+      // Normalize UTC date strings (including rss2json "YYYY-MM-DD HH:MM:SS") for iOS Safari & Android Chrome
+      function parsePublishedAtMs(rawDate) {
+        if (typeof rawDate === 'number' && isFinite(rawDate) && rawDate > 0) return rawDate;
+        if (!rawDate) return 0;
+        var s = String(rawDate).trim();
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) {
+          s = s.replace(' ', 'T') + 'Z';
+        }
+        var parsed = Date.parse(s);
+        if (isFinite(parsed) && parsed > 0) {
+          var maxAllowed = Date.now() + 300000;
+          return parsed > maxAllowed ? Date.now() : parsed;
+        }
+        return 0;
+      }
+
+      function getItemTimestampMs(item) {
+        if (!item) return 0;
+        if (typeof item.publishedAt === 'number' && isFinite(item.publishedAt) && item.publishedAt > 0) {
+          return item.publishedAt;
+        }
+        return parsePublishedAtMs(item.pubDate);
+      }
+
+      function sortFeedNewestFirst(arr) {
+        arr.sort(function (a, b) {
+          var diff = getItemTimestampMs(b) - getItemTimestampMs(a);
+          if (diff !== 0) return diff;
+          return (b.heat || 0) - (a.heat || 0);
+        });
+        return arr;
+      }
+
+      var MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function formatTimeAgo(mins, item) {
+        var ms = item ? getItemTimestampMs(item) : (Date.now() - mins * 60000);
+        if (!ms) return 'Just now';
+        var diffMins = Math.max(1, Math.round((Date.now() - ms) / 60000));
+        if (diffMins < 60) return diffMins + 'm ago';
+        var hrs = Math.floor(diffMins / 60);
+        if (hrs < 24) return hrs + 'h ' + (diffMins % 60) + 'm ago';
+        var days = Math.floor(hrs / 24);
+        if (days < 14) return days + 'd ago';
+        var dt = new Date(ms);
+        return MONTH_ABBR[dt.getUTCMonth()] + ' ' + dt.getUTCDate() + ', ' + dt.getUTCFullYear();
+      }
+
+      function formatReportTimestamp(mins, item) {
+        var ms = item ? getItemTimestampMs(item) : (Date.now() - mins * 60000);
+        var dt = new Date(ms);
+        var mon = MONTH_ABBR[dt.getUTCMonth()];
+        var day = dt.getUTCDate();
+        var yr = dt.getUTCFullYear();
+        var hh = ('0' + dt.getUTCHours()).slice(-2);
+        var mm = ('0' + dt.getUTCMinutes()).slice(-2);
+        return mon + ' ' + day + ', ' + yr + ' \u00B7 ' + hh + ':' + mm + ' UTC';
+      }
+
+      function getHostname(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '');
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function getSourceMetadata(item, entity) {
+        var host = getHostname(item.sourceUrl);
+        var publisher = String(item.source || host || 'Verified Publisher').trim();
+        var isOfficial = /(nvidianews\.nvidia\.com|blogs\.nvidia\.com|openai\.com|blog\.google|apple\.com|aboutamazon\.com|about\.fb\.com|newsroom\.ibm\.com|databricks\.com|waymo\.com|palantir\.com)/.test(host);
+        var verificationTag = isOfficial ? 'OFFICIAL NEWSROOM' : 'VERIFIED LIVE ARTICLE';
+        var combinedLocText = (String(item.source || '') + ' ' + String(item.headline || '')).toLowerCase();
+
+        var origin = (entity && entity.hq) ? entity.hq : 'San Francisco, CA, US';
+        var cityMap = [
+          ['cupertino', 'Cupertino, CA, US'],
+          ['mountain view', 'Mountain View, CA, US'],
+          ['santa clara', 'Santa Clara, CA, US'],
+          ['menlo park', 'Menlo Park, CA, US'],
+          ['palo alto', 'Palo Alto, CA, US'],
+          ['sunnyvale', 'Sunnyvale, CA, US'],
+          ['san jose', 'San Jose, CA, US'],
+          ['san francisco', 'San Francisco, CA, US'],
+          ['redmond', 'Redmond, WA, US'],
+          ['seattle', 'Seattle, WA, US'],
+          ['austin', 'Austin, TX, US'],
+          ['texas', 'Texas, US'],
+          ['louisiana', 'Louisiana, US'],
+          ['armonk', 'Armonk, NY, US'],
+          ['new york', 'New York, NY, US'],
+          ['memphis', 'Memphis, TN, US'],
+          ['washington', 'Washington, DC, US'],
+          ['london', 'London, UK'],
+          ['paris', 'Paris, FR'],
+          ['brussels', 'Brussels, BE'],
+          ['munich', 'Munich, DE'],
+          ['berlin', 'Berlin, DE'],
+          ['zurich', 'Zurich, CH'],
+          ['stockholm', 'Stockholm, SE'],
+          ['helsinki', 'Helsinki, FI'],
+          ['copenhagen', 'Copenhagen, DK'],
+          ['dublin', 'Dublin, IE'],
+          ['amsterdam', 'Amsterdam, NL'],
+          ['toronto', 'Toronto, CA'],
+          ['taipei', 'Taipei, TW'],
+          ['seoul', 'Seoul, KR'],
+          ['tokyo', 'Tokyo, JP'],
+          ['beijing', 'Beijing, CN'],
+          ['shanghai', 'Shanghai, CN'],
+          ['hangzhou', 'Hangzhou, CN'],
+          ['hong kong', 'Hong Kong, CN'],
+          ['singapore', 'Singapore, SG'],
+          ['abu dhabi', 'Abu Dhabi, AE'],
+          ['dubai', 'Dubai, AE'],
+          ['riyadh', 'Riyadh, SA'],
+          ['doha', 'Doha, QA'],
+          ['tel aviv', 'Tel Aviv, IL'],
+          ['new delhi', 'New Delhi, IN'],
+          ['bengaluru', 'Bengaluru, IN'],
+          ['kuala lumpur', 'Kuala Lumpur, MY']
+        ];
+        for (var ci = 0; ci < cityMap.length; ci++) {
+          if (combinedLocText.indexOf(cityMap[ci][0]) !== -1) {
+            origin = cityMap[ci][1];
+            break;
+          }
+        }
+
+        return {
+          publisher: publisher,
+          origin: origin,
+          timestamp: formatReportTimestamp(item.minsAgo, item),
+          verificationTag: verificationTag,
+          sourceUrl: item.sourceUrl,
+          deskNote: host || publisher
+        };
+      }
+
+      // Live Verified Public RSS Feeds (Wave 1 renders fast in <1s; Wave 2 enriches global/company coverage)
+      var LIVE_RSS_FEEDS = [
+        // Wave 1: highest-signal real-time AI & market feeds
+        { outlet: 'TechCrunch', url: 'https://techcrunch.com/category/artificial-intelligence/feed/' },
+        { outlet: 'The Verge', url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' },
+        { outlet: 'Bloomberg Tech', url: 'https://feeds.bloomberg.com/technology/news.rss' },
+        { outlet: 'CNBC', url: 'https://www.cnbc.com/id/19854910/device/rss/rss.html' },
+        { outlet: 'SiliconANGLE', url: 'https://siliconangle.com/feed/' },
+        { outlet: 'OpenAI News', url: 'https://openai.com/news/rss.xml' },
+        { outlet: 'Google AI Blog', url: 'https://blog.google/technology/ai/rss/' },
+        { outlet: 'NVIDIA Blog', url: 'https://blogs.nvidia.com/feed/' },
+        { outlet: 'SCMP', url: 'https://www.scmp.com/rss/36/feed' },
+        { outlet: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/technology-lab' },
+        // Wave 2: broader hardware, robotics, EU/Asia/country coverage
+        { outlet: 'Toms Hardware', url: 'https://www.tomshardware.com/feeds/all' },
+        { outlet: 'Data Center Dynamics', url: 'https://www.datacenterdynamics.com/en/rss/' },
+        { outlet: 'Silicon Republic', url: 'https://www.siliconrepublic.com/feed' },
+        { outlet: 'Wired AI', url: 'https://www.wired.com/feed/tag/ai/latest/rss' },
+        { outlet: 'MIT Tech Review', url: 'https://www.technologyreview.com/feed/' },
+        { outlet: 'Tech.eu', url: 'https://tech.eu/feed/' },
+        { outlet: 'The Register', url: 'https://www.theregister.com/headlines.atom' },
+        { outlet: 'Semafor Tech', url: 'https://www.semafor.com/rss.xml' },
+        { outlet: 'ZDNET AI', url: 'https://www.zdnet.com/topic/artificial-intelligence/rss.xml' },
+        { outlet: 'BBC Tech', url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' }
+      ];
+
+      var RSS_AI_CONTEXT_RE = /\b(ai|artificial intelligence|llm|gpt|claude|gemini|llama|grok|qwen|deepseek|mistral|gpu|tpu|npu|chip|semiconductor|wafer|foundry|data center|datacenter|cloud|robot|humanoid|autonomous|self-driving|robotaxi|agent|inference|machine learning|foundation model|generative|supercomputer|copilot|sora|firefly|perplexity|databricks|waymo|palantir|cerebras|coreweave|cambricon|zhipu|cognition|superintelligence|nvidia|openai|anthropic|compute|neural|siri|asml|quantum|cyber)\b/i;
+
+      var LIVE_COMPANY_RULES = [
+        { id: 'c1', fn: function (t, td) { return (/\bApple\b|\bSiri\b|Apple Intelligence/.test(t)) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c2', fn: function (t, td) { return /\b(Google|Alphabet|DeepMind|Gemini)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c4', fn: function (t, td) { return /\b(Nvidia|NVIDIA|Jensen Huang)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c3', fn: function (t, td) { return /\b(Microsoft|Azure|Copilot)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c5', fn: function (t, td) { return /\b(Amazon|AWS|Bedrock|Trainium)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c6', fn: function (t) { return /\bTSMC\b|Taiwan Semiconductor/.test(t); } },
+        { id: 'c7', fn: function (t, td) { return /\b(xAI|Grok|SpaceX)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c8', fn: function (t) { return /\b(Anthropic|Claude)\b/.test(t); } },
+        { id: 'c9', fn: function (t, td) { return /\b(Meta|Llama)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c10', fn: function (t, td) { return /\bBroadcom\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c11', fn: function (t, td) { return /\b(Tesla|Optimus|Cybercab)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c12', fn: function (t) { return /\b(OpenAI|ChatGPT|Sam Altman|Sora)\b/.test(t); } },
+        { id: 'c13', fn: function (t) { return /\bPalantir\b/.test(t); } },
+        { id: 'c14', fn: function (t, td) { return /\bOracle\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c15', fn: function (t, td) { return /\b(IBM|Granite)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c16', fn: function (t, td) { return /\b(Alibaba|Qwen)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c17', fn: function (t) { return /\bDatabricks\b/.test(t); } },
+        { id: 'c18', fn: function (t) { return /\bWaymo\b/.test(t); } },
+        { id: 'c19', fn: function (t) { return /\bCambricon\b/.test(t); } },
+        { id: 'c20', fn: function (t, td) { return /\bAdobe\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'c21', fn: function (t) { return /\bDeepSeek\b/.test(t); } },
+        { id: 'c22', fn: function (t, td) { return /\bCognition\b/.test(t) && /Devin|AI|coding/i.test(td); } },
+        { id: 'c23', fn: function (t) { return /\bFigure AI\b|\bFigure 0[23]\b/.test(t); } },
+        { id: 'c28', fn: function (t) { return /\bCerebras\b/.test(t); } },
+        { id: 'c24', fn: function (t) { return /\bPerplexity\b/.test(t); } },
+        { id: 'c25', fn: function (t) { return /\bSafe Superintelligence\b/.test(t); } },
+        { id: 'c27', fn: function (t) { return /\b(Zhipu|Z\.ai)\b/i.test(t); } },
+        { id: 'c26', fn: function (t) { return /\bScale AI\b/.test(t); } },
+        { id: 'c30', fn: function (t) { return /\bCoreWeave\b/.test(t); } },
+        { id: 'c29', fn: function (t) { return /\bMistral\b/.test(t); } }
+      ];
+
+      var LIVE_COUNTRY_RULES = [
+        { id: 'n1', fn: function (t, td) { return /\b(US|U\.S\.|United States|Washington|Pentagon|White House|Congress|Senate|Texas|California|Louisiana|Virginia)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n2', fn: function (t, td) { return /\b(China|Chinese|Beijing|Shanghai|Hangzhou|Shenzhen|DeepSeek|Cambricon|Alibaba|Zhipu|CXMT|SMIC)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n3', fn: function (t, td) { return /\b(UK|U\.K\.|United Kingdom|Britain|British|London|Starmer|CMA|Ofcom|ARM)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n12', fn: function (t, td) { return /\b(Canada|Canadian|Ottawa|Toronto|Montreal|Cohere|Tenstorrent)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n20', fn: function (t, td) { return /\b(Israel|Israeli|Tel Aviv|Check Point|Mobileye|AI21|Run:ai)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n11', fn: function (t, td) { return /\b(Germany|German|Berlin|Munich|SAP|Aleph Alpha|Bosch)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n21', fn: function (t, td) { return /\b(India|Indian|New Delhi|Bengaluru|Bangalore|Mumbai|Sarvam|Reliance Industries)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n9', fn: function (t, td) { return /\b(France|French|Paris|Macron|Mistral)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n7', fn: function (t, td) { return /\b(Korea|Korean|Seoul|Samsung|SK Hynix|Naver)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n4', fn: function (t, td) { return /\b(Singapore|Singaporean|Temasek)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n5', fn: function (t, td) { return /\b(UAE|United Arab Emirates|Abu Dhabi|Dubai|G42|MGX)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n23', fn: function (t, td) { return /\b(Saudi|Riyadh|NEOM|HUMAIN)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n10', fn: function (t, td) { return /\b(Japan|Japanese|Tokyo|SoftBank|Rapidus|Sony|Toyota)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n6', fn: function (t, td) { return /\b(Taiwan|Taiwanese|Taipei|Hsinchu|TSMC|Foxconn|MediaTek|ASUS)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n8', fn: function (t, td) { return /\b(Netherlands|Dutch|Amsterdam|Eindhoven|ASML|Nebius)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n19', fn: function (t, td) { return /\b(Switzerland|Swiss|Zurich|Geneva|ETH Zurich|EPFL)\b/.test(t) && !/Swiss Re/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n15', fn: function (t, td) { return /\b(Sweden|Swedish|Stockholm|Ericsson|Klarna|Lovable|Saab)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n14', fn: function (t, td) { return /\b(Finland|Finnish|Helsinki|Nokia|Silo AI|LUMI)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n13', fn: function (t, td) { return /\b(Denmark|Danish|Copenhagen|Maersk|Novo Nordisk)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n17', fn: function (t, td) { return /\b(Norway|Norwegian|Oslo)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n16', fn: function (t, td) { return /\b(Ireland|Irish|Dublin)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n18', fn: function (t, td) { return /\b(Belgium|Belgian|Brussels|imec|Leuven)\b/.test(t) && !/New Belgium/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n22', fn: function (t, td) { return /\b(Qatar|Qatari|Doha)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n24', fn: function (t, td) { return /\b(Malaysia|Malaysian|Kuala Lumpur|Johor|Penang)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } },
+        { id: 'n25', fn: function (t, td) { return /\b(Vietnam|Vietnamese|Hanoi|Ho Chi Minh|FPT|VinAI)\b/.test(t) && RSS_AI_CONTEXT_RE.test(td); } }
+      ];
+
+      function stripRssHtml(raw) {
+        if (!raw) return '';
+        try {
+          if (typeof DOMParser !== 'undefined') {
+            var doc = new DOMParser().parseFromString(String(raw), 'text/html');
+            return (doc.body && doc.body.textContent ? doc.body.textContent : '')
+              .replace(/The post .*? appeared first on .*$/i, '')
+              .replace(/Continue reading\s*\.\.\.?$/i, '')
+              .replace(/\[\s*\u2026\s*\]|\[\s*\.\.\.\s*\]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+          }
+        } catch (_) {}
+        return String(raw).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      function trimSummaryWords(raw, title) {
+        var clean = stripRssHtml(raw);
+        if (!clean || clean.toLowerCase() === String(title || '').toLowerCase()) return String(title || '');
+        var words = clean.split(/\s+/);
+        if (words.length > 60) {
+          clean = words.slice(0, 56).join(' ').replace(/[,;:\-]+$/, '') + '\u2026';
+        }
+        return clean;
+      }
+
+      function classifyRssCategory(title, desc) {
+        var t = (String(title || '') + ' ' + String(desc || '')).toLowerCase();
+        if (/\b(lawsuit|sued|suicide|probe|scandal|smuggl|steal|stole|fired|fires|resign|ban|banned|blacklist|rift|hack|breach|fined|violation|warning|anti-?trust|delay|delayed|suspended|crash|backlash|critic|feud|pushing back)\b/.test(t)) return 'CONTROVERSY';
+        if (/\b(raise[ds]?|funding|valuation|\$\d|\u20AC\d|billion|million|revenue|earnings|beat|ipo|invest|investment|shares|stock|acquir|deal|backed|finance|doubles)\b/.test(t)) return 'FINANCIAL';
+        if (/\b(act|law|policy|regulat|sovereign|approve|approval|rule|mandate|pact|launch|launches|announces|introduces|rolls out|releases|open-sources|update|updates|model|bill)\b/.test(t)) return 'POLICY';
+        return 'BREAKING';
+      }
+
+      function parseRssXmlText(xmlText, outlet) {
+        var out = [];
+        try {
+          var xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+          var nodes = xml.querySelectorAll('item, entry');
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            var tEl = n.querySelector('title');
+            var lEl = n.querySelector('link');
+            var dEl = n.querySelector('pubDate, published, updated');
+            var descEl = n.querySelector('description, summary, content');
+            var title = stripRssHtml(tEl ? tEl.textContent : '');
+            var link = '';
+            if (lEl) {
+              link = (lEl.getAttribute('href') || lEl.textContent || '').trim();
+            }
+            var pubDate = dEl ? dEl.textContent.trim() : '';
+            var desc = descEl ? descEl.textContent : '';
+            if (title && isValidVerifiedSourceUrl(link) && !/^Sponsored:/i.test(title)) {
+              out.push({ outlet: outlet, title: title, link: link, pubDate: pubDate, desc: desc });
+            }
+          }
+        } catch (_) {}
+        return out;
+      }
+
+      function fetchWithTimeout(url, timeoutMs) {
+        if (typeof fetch !== 'function') return Promise.reject(new Error('fetch unavailable'));
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 4500) : null;
+        var opts = { cache: 'no-store' };
+        if (ctrl) opts.signal = ctrl.signal;
+        return fetch(url, opts).finally(function () {
+          if (timer) clearTimeout(timer);
+        });
+      }
+
+      function fetchSingleRssFeed(feed, cacheBuster) {
+        var ts = cacheBuster || Date.now();
+        var jsonUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url) + '&count=15&_t=' + ts;
+        return fetchWithTimeout(jsonUrl, 4500)
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (!data || data.status !== 'ok' || !Array.isArray(data.items) || data.items.length === 0) {
+              throw new Error('empty rss2json');
+            }
+            return data.items.map(function (it) {
+              return {
+                outlet: feed.outlet,
+                title: stripRssHtml(it.title),
+                link: String(it.link || '').trim(),
+                pubDate: String(it.pubDate || '').trim(),
+                desc: String(it.description || it.content || '')
+              };
+            }).filter(function (it) {
+              return it.title && isValidVerifiedSourceUrl(it.link) && !/^Sponsored:/i.test(it.title);
+            });
+          })
+          .catch(function () {
+            var proxyXmlUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(feed.url) + '&_t=' + ts;
+            return fetchWithTimeout(proxyXmlUrl, 4500)
+              .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+              })
+              .then(function (txt) {
+                return parseRssXmlText(txt, feed.outlet);
+              })
+              .catch(function () { return []; });
+          });
+      }
+
+      function buildLiveNewsObject(raw, entityId, seqId) {
+        var cat = classifyRssCategory(raw.title, raw.desc);
+        var ms = parsePublishedAtMs(raw.pubDate);
+        if (!ms) ms = Date.now();
+        var dt = new Date(ms);
+        var dateLbl = MONTH_ABBR[dt.getUTCMonth()] + ' ' + dt.getUTCDate() + ', ' + dt.getUTCFullYear();
+        var minsAgo = Math.max(1, Math.round((Date.now() - ms) / 60000));
+        var ageDays = Math.max(0, (Date.now() - ms) / 86400000);
+        var recencyBonus = ageDays < 2 ? 12 : ageDays < 14 ? 8 : ageDays < 90 ? 4 : 0;
+        var catBonus = cat === 'CONTROVERSY' ? 6 : cat === 'BREAKING' ? 4 : cat === 'FINANCIAL' ? 3 : 1;
+        var heat = Math.min(97, 75 + recencyBonus + catBonus);
+        var summary = trimSummaryWords(raw.desc, raw.title);
+        var host = getHostname(raw.link);
+        var spark = [];
+        for (var k = 0; k < 10; k++) {
+          spark.push(k === 9 ? heat : Math.max(60, Math.min(99, heat - (9 - k) * 2)));
+        }
+        return {
+          id: seqId,
+          entityId: entityId,
+          cat: cat,
+          heat: heat,
+          impact: raw.outlet + ' \u00B7 ' + dateLbl,
+          pubDate: dt.toISOString(),
+          publishedAt: ms,
+          minsAgo: minsAgo,
+          headline: raw.title,
+          summary: summary,
+          verified: 95,
+          sensational: 5,
+          source: raw.outlet,
+          sourceUrl: raw.link,
+          spark: spark,
+          bullets: [
+            'Published by ' + raw.outlet + ' (' + (host || raw.outlet) + ') on ' + dateLbl + '.',
+            summary
+          ]
+        };
+      }
+
+      var liveSeqCounter = 1000;
+      var rssFetchInFlight = false;
+      var rssFetchGeneration = 0;
+
+      function resetDeckSessionState() {
+        state.trackedIds = [];
+        state.skippedIds = [];
+        state.prioIds = [];
+        state.priorityTopId = null;
+        state.history = [];
+      }
+
+      function classifyRawArticlesIntoFeeds(rawArticles) {
+        var seenCompUrls = new Set();
+        var seenCtryUrls = new Set();
+        var outComp = [];
+        var outCtry = [];
+
+        for (var i = 0; i < rawArticles.length; i++) {
+          var raw = rawArticles[i];
+          if (!raw || !isValidVerifiedSourceUrl(raw.link) || /^Sponsored:/i.test(raw.title)) continue;
+          var normUrl = normalizeSourceUrl(raw.link);
+          if (!normUrl) continue;
+          var td = raw.title + ' ' + stripRssHtml(raw.desc);
+
+          // Collect all matched companies, store ONE card per unique article (no multi-entity duplication)
+          if (!seenCompUrls.has(normUrl)) {
+            var matchedCompanies = [];
+            for (var ci = 0; ci < LIVE_COMPANY_RULES.length; ci++) {
+              var cr = LIVE_COMPANY_RULES[ci];
+              if (cr.fn(raw.title, td)) matchedCompanies.push(cr.id);
+            }
+            if (matchedCompanies.length > 0) {
+              seenCompUrls.add(normUrl);
+              var cObj = buildLiveNewsObject(raw, matchedCompanies[0], 'live_c_' + (++liveSeqCounter));
+              cObj.matchedEntityIds = matchedCompanies;
+              outComp.push(cObj);
+            }
+          }
+
+          // Collect all matched countries, store ONE card per unique article (no multi-entity duplication)
+          if (!seenCtryUrls.has(normUrl)) {
+            var matchedCountries = [];
+            for (var ni = 0; ni < LIVE_COUNTRY_RULES.length; ni++) {
+              var nr = LIVE_COUNTRY_RULES[ni];
+              if (nr.fn(raw.title, td)) matchedCountries.push(nr.id);
+            }
+            if (matchedCountries.length > 0) {
+              seenCtryUrls.add(normUrl);
+              var nObj = buildLiveNewsObject(raw, matchedCountries[0], 'live_n_' + (++liveSeqCounter));
+              nObj.matchedEntityIds = matchedCountries;
+              outCtry.push(nObj);
+            }
+          }
+        }
+
+        return {
+          companies: deduplicateStories(filterVerifiedItems(outComp)),
+          countries: deduplicateStories(filterVerifiedItems(outCtry))
+        };
+      }
+
+      function fetchFeedWave(feeds, cacheBuster) {
+        return Promise.all(feeds.map(function (feed) {
+          return fetchSingleRssFeed(feed, cacheBuster).catch(function () { return []; });
+        })).then(function (batches) {
+          var flat = [];
+          for (var i = 0; i < batches.length; i++) {
+            var arr = batches[i];
+            if (arr && arr.length) {
+              for (var k = 0; k < arr.length; k++) flat.push(arr[k]);
+            }
+          }
+          return flat;
+        });
+      }
+
+      function fetchLiveRssWire(options) {
+        var opts = options || {};
+        var forceReplace = !!opts.replace;
+        if (rssFetchInFlight && !opts.force) return;
+
+        var gen = ++rssFetchGeneration;
+        rssFetchInFlight = true;
+        state.lastLiveFetchStartedAt = Date.now();
+
+        if (forceReplace || COMPANY_NEWS.length === 0) {
+          state.isLoadingLive = true;
+          renderDeck();
+        }
+
+        var cacheBuster = Date.now();
+        var wave1 = LIVE_RSS_FEEDS.slice(0, 10);
+        var wave2 = LIVE_RSS_FEEDS.slice(10);
+        var collected = [];
+
+        function applySnapshot(resetIndex) {
+          var classified = classifyRawArticlesIntoFeeds(collected);
+          if (classified.companies.length === 0 && classified.countries.length === 0) {
+            return false;
+          }
+          COMPANY_NEWS = classified.companies;
+          COUNTRY_NEWS = classified.countries;
+          state.lastLiveSuccessAt = Date.now();
+          state.isLoadingLive = false;
+          if (resetIndex) {
+            resetDeckSessionState();
+          }
+          renderTicker();
+          renderDeck();
+          return true;
+        }
+
+        fetchFeedWave(wave1, cacheBuster)
+          .then(function (items1) {
+            if (gen !== rssFetchGeneration) return;
+            for (var i = 0; i < items1.length; i++) collected.push(items1[i]);
+            var showedFast = applySnapshot(forceReplace);
+
+            return new Promise(function (resolve) { setTimeout(resolve, 260); })
+              .then(function () {
+                if (gen !== rssFetchGeneration) return [];
+                return fetchFeedWave(wave2, Date.now());
+              })
+              .then(function (items2) {
+                if (gen !== rssFetchGeneration) return;
+                for (var j = 0; j < items2.length; j++) collected.push(items2[j]);
+                rssFetchInFlight = false;
+                var updated = applySnapshot(!showedFast && forceReplace);
+                if (!updated && !showedFast) {
+                  state.isLoadingLive = false;
+                  renderDeck();
+                }
+              });
+          })
+          .catch(function () {
+            if (gen !== rssFetchGeneration) return;
+            rssFetchInFlight = false;
+            state.isLoadingLive = false;
+            renderDeck();
+          });
+      }
+
+      function catLabel(cat) {
+        if (cat === 'BREAKING') return 'BREAKING NEWS';
+        if (cat === 'POLICY') return 'RELEASES & POLICY';
+        if (cat === 'FINANCIAL') return 'FINANCIAL & INVESTMENT';
+        if (cat === 'CONTROVERSY') return 'SCANDALS & CONTROVERSY';
+        return 'UPDATE';
+      }
+
+      function catClass(cat) {
+        if (cat === 'BREAKING') return 'is-breaking';
+        if (cat === 'FINANCIAL') return 'is-financial';
+        if (cat === 'CONTROVERSY') return 'is-controversy';
+        return '';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Procedural High-Contrast SVG Artwork Generator
+      function buildArtworkSVG(item, entity, compact) {
+        var isCompany = !!companyById[item.entityId];
+        return isCompany ? buildCompanySVG(entity, compact) : buildCountrySVG(entity, compact);
+      }
+
+      function buildCompanySVG(c, compact) {
+        var c1 = c.c1 || '#FF9D00';
+        var c2 = c.c2 || '#00D2FF';
+        var c3 = c.c3 || c1;
+        var c4 = c.c4 || c2;
+        var bg = c.bg || '#10141E';
+        var motifMarkup = '';
+
+        if (c.motif === 'spectrum') {
+          motifMarkup =
+            '<path d="M-20,120 Q120,20 260,90 T520,40" fill="none" stroke="' + c1 + '" stroke-width="10" stroke-opacity="0.72"/>' +
+            '<path d="M-20,136 Q130,40 270,105 T520,60" fill="none" stroke="' + c4 + '" stroke-width="8" stroke-opacity="0.72"/>' +
+            '<path d="M-20,150 Q140,60 280,120 T520,80" fill="none" stroke="' + c3 + '" stroke-width="7" stroke-opacity="0.75"/>' +
+            '<path d="M-20,164 Q150,80 290,135 T520,100" fill="none" stroke="' + c2 + '" stroke-width="7" stroke-opacity="0.75"/>';
+        } else if (c.motif === 'panes') {
+          motifMarkup =
+            '<g transform="translate(310, 26) skewX(-12)">' +
+              '<rect x="0" y="0" width="46" height="46" fill="' + c1 + '" fill-opacity="0.82"/>' +
+              '<rect x="54" y="0" width="46" height="46" fill="' + c2 + '" fill-opacity="0.82"/>' +
+              '<rect x="0" y="54" width="46" height="46" fill="' + c3 + '" fill-opacity="0.82"/>' +
+              '<rect x="54" y="54" width="46" height="46" fill="' + c4 + '" fill-opacity="0.82"/>' +
+            '</g>' +
+            '<line x1="20" y1="80" x2="280" y2="80" stroke="' + c3 + '" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.5"/>';
+        } else if (c.motif === 'ibm8') {
+          var bars = '';
+          for (var b = 0; b < 8; b++) {
+            var y = 26 + b * 13;
+            var w = 180 + ((b % 3) * 35);
+            bars += '<rect x="' + (250 - (b % 2) * 20) + '" y="' + y + '" width="' + w + '" height="7" fill="' + c1 + '" fill-opacity="' + (0.45 + b * 0.06) + '"/>';
+          }
+          motifMarkup = bars;
+        } else if (c.motif === 'wafer') {
+          motifMarkup =
+            '<circle cx="370" cy="80" r="64" fill="none" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.65"/>' +
+            '<circle cx="370" cy="80" r="46" fill="none" stroke="' + c2 + '" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.7"/>' +
+            '<rect x="336" y="46" width="68" height="68" fill="' + c1 + '" fill-opacity="0.16" stroke="' + c1 + '" stroke-width="1.5"/>' +
+            '<path d="M348,58 H392 M348,70 H392 M348,82 H392 M348,94 H392 M360,46 V114 M380,46 V114" stroke="' + c2 + '" stroke-width="1.2" stroke-opacity="0.6"/>' +
+            '<path d="M20,115 H180 L220,75 H310" fill="none" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.55"/>';
+        } else if (c.motif === 'hex') {
+          motifMarkup =
+            '<g transform="translate(365,80)" stroke="' + c1 + '" fill="none" stroke-width="2.2">' +
+              '<polygon points="0,-54 47,-27 47,27 0,54 -47,27 -47,-27" stroke-opacity="0.8"/>' +
+              '<polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18" stroke="' + c2 + '" stroke-opacity="0.75"/>' +
+              '<circle cx="0" cy="0" r="14" fill="' + c1 + '" fill-opacity="0.3"/>' +
+            '</g>' +
+            '<path d="M30,105 L140,105 L195,62 L310,62" fill="none" stroke="' + c2 + '" stroke-width="1.8" stroke-opacity="0.55"/>';
+        } else if (c.motif === 'orbit') {
+          motifMarkup =
+            '<ellipse cx="340" cy="82" rx="135" ry="38" transform="rotate(-14 340 82)" fill="none" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.75"/>' +
+            '<ellipse cx="340" cy="82" rx="95" ry="24" transform="rotate(12 340 82)" fill="none" stroke="' + c2 + '" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity="0.65"/>' +
+            '<circle cx="340" cy="82" r="18" fill="' + c1 + '" fill-opacity="0.32" stroke="' + c2 + '" stroke-width="2"/>' +
+            '<circle cx="436" cy="54" r="5" fill="' + c2 + '"/>';
+        } else if (c.motif === 'infinity') {
+          motifMarkup =
+            '<path d="M235,80 C235,40 315,40 345,80 C375,120 455,120 455,80 C455,40 375,40 345,80 C315,120 235,120 235,80 Z" fill="none" stroke="' + c1 + '" stroke-width="9" stroke-opacity="0.75"/>' +
+            '<path d="M235,80 C235,40 315,40 345,80 C375,120 455,120 455,80" fill="none" stroke="' + c2 + '" stroke-width="2.5" stroke-opacity="0.85"/>';
+        } else if (c.motif === 'prism') {
+          motifMarkup =
+            '<polygon points="355,22 430,136 280,136" fill="' + c1 + '" fill-opacity="0.22" stroke="' + c1 + '" stroke-width="2.5"/>' +
+            '<polygon points="355,48 405,124 305,124" fill="' + c2 + '" fill-opacity="0.26" stroke="' + c2 + '" stroke-width="1.8"/>' +
+            '<line x1="60" y1="80" x2="320" y2="80" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.6"/>';
+        } else {
+          motifMarkup =
+            '<circle cx="370" cy="80" r="58" fill="none" stroke="' + c1 + '" stroke-width="1.5" stroke-opacity="0.45"/>' +
+            '<circle cx="370" cy="80" r="38" fill="none" stroke="' + c2 + '" stroke-width="1.8" stroke-opacity="0.7"/>' +
+            '<circle cx="370" cy="80" r="16" fill="' + c1 + '" fill-opacity="0.35" stroke="' + c1 + '" stroke-width="2"/>' +
+            '<path d="M40,120 L140,70 L240,105 L370,80" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-opacity="0.65"/>' +
+            '<circle cx="140" cy="70" r="4" fill="' + c1 + '"/><circle cx="240" cy="105" r="4" fill="' + c2 + '"/>';
+        }
+
+        return (
+          '<svg viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs>' +
+              '<linearGradient id="cg_' + c.id + (compact ? 'm' : '') + '" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="' + bg + '"/>' +
+                '<stop offset="100%" stop-color="#0B0D12"/>' +
+              '</linearGradient>' +
+              '<pattern id="gp_' + c.id + (compact ? 'm' : '') + '" width="24" height="24" patternUnits="userSpaceOnUse">' +
+                '<path d="M 24 0 L 0 0 0 24" fill="none" stroke="' + c1 + '" stroke-width="0.5" stroke-opacity="0.16"/>' +
+              '</pattern>' +
+            '</defs>' +
+            '<rect width="480" height="160" fill="url(#cg_' + c.id + (compact ? 'm' : '') + ')"/>' +
+            '<rect width="480" height="160" fill="url(#gp_' + c.id + (compact ? 'm' : '') + ')"/>' +
+            '<rect x="0" y="0" width="480" height="4" fill="' + c1 + '"/>' +
+            motifMarkup +
+          '</svg>'
+        );
+      }
+
+      function buildCountrySVG(n, compact) {
+        var c1 = n.c1 || '#FF9D00';
+        var c2 = n.c2 || '#00D2FF';
+        var c3 = n.c3 || '#F8FAFC';
+        return (
+          '<svg viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs>' +
+              '<linearGradient id="ng_' + n.id + (compact ? 'm' : '') + '" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#141926"/>' +
+                '<stop offset="100%" stop-color="#0B0D12"/>' +
+              '</linearGradient>' +
+              '<pattern id="np_' + n.id + (compact ? 'm' : '') + '" width="28" height="28" patternUnits="userSpaceOnUse">' +
+                '<circle cx="14" cy="14" r="1" fill="' + c3 + '" fill-opacity="0.22"/>' +
+              '</pattern>' +
+            '</defs>' +
+            '<rect width="480" height="160" fill="url(#ng_' + n.id + (compact ? 'm' : '') + ')"/>' +
+            '<rect width="480" height="160" fill="url(#np_' + n.id + (compact ? 'm' : '') + ')"/>' +
+            '<rect x="0" y="0" width="160" height="5" fill="' + c1 + '"/>' +
+            '<rect x="160" y="0" width="160" height="5" fill="' + c2 + '"/>' +
+            '<rect x="320" y="0" width="160" height="5" fill="' + c3 + '"/>' +
+            '<g fill="' + c1 + '" fill-opacity="0.24" stroke="' + c1 + '" stroke-opacity="0.45" stroke-width="1">' +
+              '<rect x="260" y="72" width="22" height="88"/>' +
+              '<rect x="288" y="48" width="28" height="112"/>' +
+              '<rect x="322" y="34" width="32" height="126"/>' +
+              '<rect x="360" y="60" width="26" height="100"/>' +
+              '<rect x="392" y="84" width="30" height="76"/>' +
+            '</g>' +
+            '<path d="M24,118 Q130,36 290,74 T455,52" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-opacity="0.72"/>' +
+            '<circle cx="95" cy="76" r="5" fill="' + c1 + '"/>' +
+            '<circle cx="290" cy="74" r="5" fill="' + c2 + '"/>' +
+            '<circle cx="338" cy="48" r="6" fill="' + c3 + '"/>' +
+            '<rect x="24" y="46" width="84" height="44" rx="4" fill="#0B0D12" fill-opacity="0.78" stroke="' + c1 + '" stroke-width="1.5"/>' +
+            '<text x="66" y="75" text-anchor="middle" font-family="monospace" font-size="22" font-weight="800" fill="' + c3 + '">' + n.code + '</text>' +
+          '</svg>'
+        );
+      }
+
+      function getAllModeItems() {
+        return deduplicateStories(filterVerifiedItems(state.mode === 'companies' ? COMPANY_NEWS : COUNTRY_NEWS));
+      }
+
+      function getFilteredDeck() {
+        var source = getAllModeItems();
+        var filtered = source.filter(function (item) {
+          if (state.category !== 'ALL' && item.cat !== state.category) return false;
+          if (state.entityFilter !== 'ALL' && !itemMatchesEntity(item, state.entityFilter)) return false;
+          if (state.trackedIds.indexOf(item.id) !== -1) return false;
+          if (state.skippedIds.indexOf(item.id) !== -1) return false;
+          return true;
+        });
+
+        // Strict single-pass deduplication + newest-first ordering before building swipe stack
+        filtered = deduplicateStories(filtered);
+
+        if (state.priorityTopId) {
+          var idx = -1;
+          for (var i = 0; i < filtered.length; i++) {
+            if (filtered[i].id === state.priorityTopId) { idx = i; break; }
+          }
+          if (idx > 0) {
+            var chosen = filtered.splice(idx, 1)[0];
+            filtered.unshift(chosen);
+          }
+        }
+        return filtered;
+      }
+
+      function findNewsById(id) {
+        var all = filterVerifiedItems(COMPANY_NEWS.concat(COUNTRY_NEWS));
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].id === id) return all[i];
+        }
+        return null;
+      }
+
+      // Render Scrolling Ticker Tape
+      function renderTicker() {
+        var tickerItems = [
+          { sym: 'AAPL $4.78T', val: '86%', cls: 'ticker-up', mode: 'companies', eid: 'c1' },
+          { sym: 'USA $471B', val: '96%', cls: 'ticker-hot', mode: 'countries', eid: 'n1' },
+          { sym: 'GOOGL $3.38T', val: '89%', cls: 'ticker-up', mode: 'companies', eid: 'c2' },
+          { sym: 'NVDA $3.31T', val: '95%', cls: 'ticker-hot', mode: 'companies', eid: 'c4' },
+          { sym: 'CHN $119B', val: '93%', cls: 'ticker-amber', mode: 'countries', eid: 'n2' },
+          { sym: 'ANT $1.84T', val: '93%', cls: 'ticker-amber', mode: 'companies', eid: 'c8' },
+          { sym: 'SPCX $2.07T', val: '92%', cls: 'ticker-hot', mode: 'companies', eid: 'c7' },
+          { sym: 'OPENAI $852B', val: '98%', cls: 'ticker-hot', mode: 'companies', eid: 'c12' },
+          { sym: 'GBR $28B', val: '91%', cls: 'ticker-up', mode: 'countries', eid: 'n3' },
+          { sym: 'IND $11B', val: '91%', cls: 'ticker-up', mode: 'countries', eid: 'n21' },
+          { sym: 'CAN $15B', val: '88%', cls: 'ticker-up', mode: 'countries', eid: 'n12' },
+          { sym: 'ISR $13B', val: '91%', cls: 'ticker-up', mode: 'countries', eid: 'n20' },
+          { sym: 'DEEPSEEK $50B', val: '95%', cls: 'ticker-hot', mode: 'companies', eid: 'c21' },
+          { sym: 'SGP $7B', val: '89%', cls: 'ticker-up', mode: 'countries', eid: 'n4' }
+        ];
+
+        function buildHtml() {
+          return tickerItems.map(function (t) {
+            return '<button type="button" class="ticker-item" data-tmode="' + t.mode + '" data-teid="' + t.eid + '">' +
+              '<span class="ticker-sym">' + t.sym + '</span>' +
+              '<span class="' + t.cls + '">' + t.val + ' &#9650;</span>' +
+            '</button>';
+          }).join('');
+        }
+
+        var doubled = buildHtml() + buildHtml();
+        var dTrack = document.getElementById('desktopTickerTrack');
+        var mTrack = document.getElementById('mobileTickerTrack');
+        if (dTrack) dTrack.innerHTML = doubled;
+        if (mTrack) mTrack.innerHTML = doubled;
+      }
+
+      // Render Quick Filter Strip & Scroll Arrows
+      function updateStripArrows() {
+        var strip = document.getElementById('entityFilterStrip');
+        var leftBtn = document.getElementById('stripLeftBtn');
+        var rightBtn = document.getElementById('stripRightBtn');
+        if (!strip || !leftBtn || !rightBtn) return;
+        var maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+        leftBtn.disabled = strip.scrollLeft <= 2;
+        rightBtn.disabled = maxScroll <= 2 || strip.scrollLeft >= maxScroll - 2;
+      }
+
+      function scrollActivePillIntoView() {
+        var strip = document.getElementById('entityFilterStrip');
+        if (!strip) return;
+        var activePill = strip.querySelector('.entity-pill.active');
+        if (activePill && typeof activePill.scrollIntoView === 'function') {
+          try {
+            activePill.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' });
+          } catch (_) {
+            activePill.scrollIntoView();
+          }
+        }
+        requestAnimationFrame(updateStripArrows);
+      }
+
+      function renderEntityStrip() {
+        var strip = document.getElementById('entityFilterStrip');
+        if (!strip) return;
+        var renderedMode = strip.getAttribute('data-rendered-mode');
+        if (renderedMode === state.mode && strip.children.length > 0) {
+          var pills = strip.querySelectorAll('.entity-pill');
+          for (var p = 0; p < pills.length; p++) {
+            pills[p].classList.toggle('active', pills[p].getAttribute('data-eid') === state.entityFilter);
+          }
+          requestAnimationFrame(updateStripArrows);
+          return;
+        }
+
+        var list = state.mode === 'companies'
+          ? COMPANIES.slice().sort(function (a, b) { return b.valuationUsdB - a.valuationUsdB; })
+          : COUNTRIES.slice().sort(function (a, b) { return b.investmentUsdB - a.investmentUsdB; });
+        var html = '<button type="button" class="entity-pill ' + (state.entityFilter === 'ALL' ? 'active' : '') + '" data-eid="ALL">ALL (' + list.length + ')</button>';
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var label = state.mode === 'companies'
+            ? ('#' + item.rank + ' ' + item.name + ' (' + item.ticker + ')')
+            : ('#' + item.rank + ' ' + item.name + ' (' + item.code + ')');
+          var badgeVal = state.mode === 'companies' ? item.valuation : item.investment;
+          html += '<button type="button" class="entity-pill ' + (state.entityFilter === item.id ? 'active' : '') + '" data-eid="' + item.id + '">' +
+            escapeHtml(label) + ' <span class="pill-val">' + escapeHtml(badgeVal) + '</span>' +
+          '</button>';
+        }
+        strip.innerHTML = html;
+        strip.setAttribute('data-rendered-mode', state.mode);
+        strip.scrollLeft = 0;
+        requestAnimationFrame(updateStripArrows);
+      }
+
+      // Render Card Stack (GPU-accelerated, max 2 cards in DOM at any time)
+      var dragState = {
+        active: false,
+        inputType: '',
+        touchId: null,
+        pointerId: null,
+        cardEl: null,
+        startX: 0,
+        startY: 0,
+        currentX: 0,
+        currentY: 0,
+        dx: 0,
+        dy: 0,
+        startTime: 0,
+        moved: false,
+        rafId: 0
+      };
+
+      function getTotalInCurrentFilter() {
+        return getAllModeItems().filter(function (item) {
+          if (state.category !== 'ALL' && item.cat !== state.category) return false;
+          if (state.entityFilter !== 'ALL' && !itemMatchesEntity(item, state.entityFilter)) return false;
+          return true;
+        }).length;
+      }
+
+      function syncDeckMetaUI(deck, totalInFilter) {
+        var filterLabel = document.getElementById('activeFilterLabel');
+        var remLabel = document.getElementById('deckRemainingLabel');
+        if (state.entityFilter !== 'ALL') {
+          var eObj = companyById[state.entityFilter] || countryById[state.entityFilter];
+          filterLabel.textContent = 'WIRE // #' + eObj.rank + ' ' + eObj.name.toUpperCase();
+        } else {
+          filterLabel.textContent = state.mode === 'companies'
+            ? 'WIRE // TOP 30 AI COMPANIES'
+            : 'WIRE // TOP 25 AI COUNTRIES';
+        }
+        remLabel.textContent = (state.isLoadingLive && deck.length === 0)
+          ? 'LOADING WIRE'
+          : (deck.length + ' / ' + totalInFilter + ' CARDS');
+
+        document.getElementById('queueCount').textContent = deck.length;
+        document.getElementById('btnRewind').disabled = state.history.length === 0;
+        var hasTop = deck.length > 0;
+        document.getElementById('btnSkip').disabled = !hasTop;
+        document.getElementById('btnPrio').disabled = !hasTop;
+        document.getElementById('btnBrief').disabled = !hasTop;
+        document.getElementById('btnTrack').disabled = !hasTop;
+      }
+
+      function buildCardHTML(item, stackCls) {
+        var entity = getEntity(item);
+        var isCompany = !!companyById[item.entityId];
+        var rankStr = isCompany ? ('RANK #' + entity.rank + ' · ' + entity.ticker) : ('RANK #' + entity.rank + ' · ' + entity.tier);
+        var subMetric = isCompany ? ('VAL ' + entity.valuation) : ('AI INV ' + entity.investment + ' · ' + entity.code);
+        var srcMeta = getSourceMetadata(item, entity);
+
+        var filled = Math.round((item.heat / 100) * 20);
+        var segs = '';
+        for (var s = 0; s < 20; s++) {
+          var segCls = 'heat-seg';
+          if (s < filled) {
+            segCls += item.heat >= 90 ? ' on-red' : (item.heat >= 80 ? ' on-amber' : ' on-green');
+          }
+          segs += '<span class="' + segCls + '"></span>';
+        }
+
+        return (
+          '<article class="swipe-card ' + stackCls + '" data-card-id="' + item.id + '">' +
+            '<div class="stamp stamp-right">TRACKED</div>' +
+            '<div class="stamp stamp-left">SKIPPED</div>' +
+            '<div class="stamp stamp-up">&#9733; HIGH-PRIORITY &#9733;</div>' +
+            '<div class="card-art">' +
+              buildArtworkSVG(item, entity, false) +
+              '<div class="card-art-scrim"></div>' +
+              '<div class="card-art-overlay-top">' +
+                '<span>' + escapeHtml(rankStr) + '</span>' +
+                '<span>' + escapeHtml(formatTimeAgo(item.minsAgo, item)) + '</span>' +
+              '</div>' +
+              '<div class="card-art-overlay-bottom">' +
+                '<span class="entity-title-badge">' + escapeHtml(entity.name.toUpperCase()) + '</span>' +
+                '<span class="entity-sub-metric">' + escapeHtml(subMetric) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card-body">' +
+              '<div>' +
+                '<div class="card-kicker">' +
+                  '<span class="kicker-cat ' + catClass(item.cat) + '">' + escapeHtml(catLabel(item.cat)) + '</span>' +
+                  '<span class="tabular">' + escapeHtml(item.impact) + '</span>' +
+                '</div>' +
+                '<h2 class="card-headline" style="margin-top:6px;">' + escapeHtml(item.headline) + '</h2>' +
+              '</div>' +
+              '<p class="card-summary">' + escapeHtml(item.summary) + '</p>' +
+              '<div class="heat-footer">' +
+                '<div class="heat-header">' +
+                  '<span class="heat-label">MARKET HEAT / SENTIMENT VOLATILITY</span>' +
+                  '<span class="heat-value ' + (item.heat >= 90 ? 'is-extreme' : '') + '">' + item.heat + '%</span>' +
+                '</div>' +
+                '<div class="heat-segments" aria-hidden="true">' + segs + '</div>' +
+                '<div class="card-bottom-hint">' +
+                  '<a href="' + escapeHtml(srcMeta.sourceUrl) + '" target="_blank" rel="noopener noreferrer" class="card-source-link" title="Open original source in new tab">Source: ' + escapeHtml(srcMeta.publisher) + ' \u2022 ' + escapeHtml(srcMeta.origin) + ' &#8599;</a>' +
+                  '<span class="card-brief-hint">TAP CARD FOR BRIEF</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderDeck() {
+        if (dragState.rafId) {
+          cancelAnimationFrame(dragState.rafId);
+          dragState.rafId = 0;
+        }
+        dragState.active = false;
+        dragState.cardEl = null;
+
+        var stage = document.getElementById('deckStage');
+        var deck = getFilteredDeck();
+        var totalInFilter = getTotalInCurrentFilter();
+        syncDeckMetaUI(deck, totalInFilter);
+
+        if (state.isLoadingLive && deck.length === 0) {
+          stage.innerHTML =
+            '<div class="skeleton-back" aria-hidden="true"></div>' +
+            '<div class="skeleton-card" role="status" aria-label="Loading live AI news wire">' +
+              '<div class="skel-block skel-art"></div>' +
+              '<div class="skel-body">' +
+                '<div class="skel-stack">' +
+                  '<div class="skel-row">' +
+                    '<div class="skel-block" style="width:110px; height:16px;"></div>' +
+                    '<span class="skel-status">FETCHING LIVE WIRE</span>' +
+                  '</div>' +
+                  '<div class="skel-block" style="width:94%; height:22px; margin-top:4px;"></div>' +
+                  '<div class="skel-block" style="width:78%; height:22px;"></div>' +
+                  '<div class="skel-block" style="width:100%; height:13px; margin-top:10px;"></div>' +
+                  '<div class="skel-block" style="width:92%; height:13px;"></div>' +
+                  '<div class="skel-block" style="width:68%; height:13px;"></div>' +
+                '</div>' +
+                '<div class="skel-stack" style="gap:7px;">' +
+                  '<div class="skel-row">' +
+                    '<div class="skel-block" style="width:150px; height:10px;"></div>' +
+                    '<div class="skel-block" style="width:36px; height:10px;"></div>' +
+                  '</div>' +
+                  '<div class="skel-block" style="width:100%; height:6px;"></div>' +
+                  '<div class="skel-row">' +
+                    '<div class="skel-block" style="width:140px; height:12px;"></div>' +
+                    '<div class="skel-block" style="width:90px; height:12px;"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        if (deck.length === 0) {
+          if (totalInFilter === 0) {
+            var allEmpty = COMPANY_NEWS.length === 0 && COUNTRY_NEWS.length === 0;
+            stage.innerHTML =
+              '<div class="empty-deck">' +
+                '<h3>' + (allEmpty ? 'LIVE WIRE UNAVAILABLE' : 'NO VERIFIED LIVE DISPATCHES') + '</h3>' +
+                '<p>' + (allEmpty
+                  ? 'Unable to reach live RSS publishers right now. Check your connection and retry for real-time updates.'
+                  : 'No verified live articles with a direct https:// publisher URL currently match this filter.') + '</p>' +
+                '<button type="button" class="btn-primary-amber" id="resetFilterBtn">' + (allEmpty ? 'RETRY LIVE WIRE' : 'SHOW ALL UPDATES') + '</button>' +
+              '</div>';
+            var rfBtn = document.getElementById('resetFilterBtn');
+            if (rfBtn) {
+              rfBtn.addEventListener('click', function () {
+                if (allEmpty) {
+                  fetchLiveRssWire({ replace: true, force: true });
+                } else if (state.category !== 'ALL') {
+                  resetCategoryToAll();
+                  renderDeck();
+                } else {
+                  selectEntity(state.mode, 'ALL');
+                }
+              });
+            }
+          } else {
+            stage.innerHTML =
+              '<div class="empty-deck">' +
+                '<h3>WIRE QUEUE CLEARED</h3>' +
+                '<p>You have reviewed all matching dispatches for this filter. Reload this wire or switch category tabs to continue monitoring.</p>' +
+                '<button type="button" class="btn-primary-amber" id="resetDeckBtn">RELOAD CURRENT WIRE</button>' +
+              '</div>';
+            var resetBtn = document.getElementById('resetDeckBtn');
+            if (resetBtn) {
+              resetBtn.addEventListener('click', function () {
+                var matching = getAllModeItems().filter(function (item) {
+                  if (state.category !== 'ALL' && item.cat !== state.category) return false;
+                  if (state.entityFilter !== 'ALL' && !itemMatchesEntity(item, state.entityFilter)) return false;
+                  return true;
+                }).map(function (i) { return i.id; });
+                state.trackedIds = state.trackedIds.filter(function (id) { return matching.indexOf(id) === -1; });
+                state.skippedIds = state.skippedIds.filter(function (id) { return matching.indexOf(id) === -1; });
+                state.prioIds = state.prioIds.filter(function (id) { return matching.indexOf(id) === -1; });
+                renderDeck();
+              });
+            }
+          }
+          return;
+        }
+
+        // Render ONLY top 2 cards in the DOM (active top card + 1 card peeking behind it)
+        var visibleCards = deck.slice(0, 2).reverse();
+        var html = '';
+        for (var i = 0; i < visibleCards.length; i++) {
+          var posFromTop = visibleCards.length - 1 - i;
+          var stackCls = posFromTop === 0 ? 'is-top' : 'is-back-1';
+          html += buildCardHTML(visibleCards[i], stackCls);
+        }
+
+        stage.innerHTML = html;
+        bindExternalLinkGuards(stage);
+        var topCard = stage.querySelector('.swipe-card.is-top');
+        if (topCard) attachCardPhysics(topCard);
+      }
+
+      function bindExternalLinkGuards(container) {
+        if (!container) return;
+        var links = container.querySelectorAll('a[target="_blank"]');
+        for (var i = 0; i < links.length; i++) {
+          if (links[i].getAttribute('data-guard-bound') === '1') continue;
+          links[i].setAttribute('data-guard-bound', '1');
+          links[i].addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+          links[i].addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+          links[i].addEventListener('click', function (e) { e.stopPropagation(); });
+        }
+      }
+
+      // 60fps GPU-Accelerated Card Drag Physics (rAF + translate3d + touchmove preventDefault)
+      function attachCardPhysics(cardEl) {
+        if (!cardEl || cardEl.getAttribute('data-physics-bound') === '1') return;
+        cardEl.setAttribute('data-physics-bound', '1');
+
+        var stampR = cardEl.querySelector('.stamp-right');
+        var stampL = cardEl.querySelector('.stamp-left');
+        var stampU = cardEl.querySelector('.stamp-up');
+
+        function applyDragFrame() {
+          dragState.rafId = 0;
+          if (!dragState.active || dragState.cardEl !== cardEl) return;
+
+          var dx = dragState.dx;
+          var dy = dragState.dy;
+          var rot = dx * 0.045;
+          cardEl.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) rotate(' + rot + 'deg)';
+
+          var rOp = Math.min(1, Math.max(0, (dx - 20) / 70));
+          var lOp = Math.min(1, Math.max(0, (-dx - 20) / 70));
+          var uOp = (Math.abs(dx) < 85) ? Math.min(1, Math.max(0, (-dy - 25) / 70)) : 0;
+
+          if (stampR) stampR.style.opacity = rOp;
+          if (stampL) stampL.style.opacity = lOp;
+          if (stampU) stampU.style.opacity = uOp;
+        }
+
+        function scheduleDragFrame() {
+          if (!dragState.rafId) {
+            dragState.rafId = requestAnimationFrame(applyDragFrame);
+          }
+        }
+
+        function beginDrag(inputType, clientX, clientY, touchId, pointerId) {
+          if (dragState.rafId) {
+            cancelAnimationFrame(dragState.rafId);
+            dragState.rafId = 0;
+          }
+          dragState.active = true;
+          dragState.inputType = inputType;
+          dragState.touchId = touchId;
+          dragState.pointerId = pointerId;
+          dragState.cardEl = cardEl;
+          dragState.startX = clientX;
+          dragState.startY = clientY;
+          dragState.currentX = clientX;
+          dragState.currentY = clientY;
+          dragState.dx = 0;
+          dragState.dy = 0;
+          dragState.moved = false;
+          dragState.startTime = performance.now();
+
+          cardEl.classList.remove('animating');
+          cardEl.classList.add('is-dragging');
+        }
+
+        function updateDrag(clientX, clientY) {
+          dragState.currentX = clientX;
+          dragState.currentY = clientY;
+          dragState.dx = clientX - dragState.startX;
+          dragState.dy = clientY - dragState.startY;
+          if (Math.abs(dragState.dx) > 7 || Math.abs(dragState.dy) > 7) {
+            dragState.moved = true;
+          }
+          scheduleDragFrame();
+        }
+
+        function endDrag(isCancelled) {
+          if (dragState.rafId) {
+            cancelAnimationFrame(dragState.rafId);
+            dragState.rafId = 0;
+          }
+          dragState.active = false;
+          dragState.cardEl = null;
+          dragState.touchId = null;
+          dragState.pointerId = null;
+          cardEl.classList.remove('is-dragging');
+
+          var dx = dragState.dx;
+          var dy = dragState.dy;
+
+          if (isCancelled) {
+            cardEl.classList.add('animating');
+            cardEl.style.transform = '';
+            if (stampR) stampR.style.opacity = 0;
+            if (stampL) stampL.style.opacity = 0;
+            if (stampU) stampU.style.opacity = 0;
+            return;
+          }
+
+          if (!dragState.moved) {
+            cardEl.style.transform = '';
+            openBriefDrawer(cardEl.getAttribute('data-card-id'));
+            return;
+          }
+
+          var dt = Math.max(1, performance.now() - dragState.startTime);
+          var vx = dx / dt;
+          var vy = dy / dt;
+
+          if (dx > 75 || (vx > 0.4 && dx > 25)) {
+            commitSwipe('right', cardEl, dy);
+          } else if (dx < -75 || (vx < -0.4 && dx < -25)) {
+            commitSwipe('left', cardEl, dy);
+          } else if ((dy < -75 || (vy < -0.4 && dy < -25)) && Math.abs(dx) < 85) {
+            commitSwipe('up', cardEl, dy);
+          } else {
+            cardEl.classList.add('animating');
+            cardEl.style.transform = '';
+            if (stampR) stampR.style.opacity = 0;
+            if (stampL) stampL.style.opacity = 0;
+            if (stampU) stampU.style.opacity = 0;
+          }
+        }
+
+        function findTouchById(touchList, id) {
+          for (var i = 0; i < touchList.length; i++) {
+            if (touchList[i].identifier === id) return touchList[i];
+          }
+          return null;
+        }
+
+        // Dedicated Touch Handlers (non-passive touchmove to stop iOS/Android scroll & edge nav)
+        cardEl.addEventListener('touchstart', function (e) {
+          if (!cardEl.classList.contains('is-top') || cardEl.getAttribute('data-committed') === '1') return;
+          if (e.target && e.target.closest && e.target.closest('a, button')) return;
+          if (dragState.active) return;
+          var t = e.changedTouches[0];
+          if (!t) return;
+          beginDrag('touch', t.clientX, t.clientY, t.identifier, null);
+        }, { passive: true });
+
+        cardEl.addEventListener('touchmove', function (e) {
+          if (!dragState.active || dragState.inputType !== 'touch' || dragState.cardEl !== cardEl) return;
+          var t = findTouchById(e.changedTouches, dragState.touchId) || findTouchById(e.touches, dragState.touchId);
+          if (!t) return;
+          updateDrag(t.clientX, t.clientY);
+          if ((Math.abs(dragState.dx) > 8 || Math.abs(dragState.dy) > 10) && e.cancelable) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+
+        function onTouchFinish(e, isCancelled) {
+          if (!dragState.active || dragState.inputType !== 'touch' || dragState.cardEl !== cardEl) return;
+          var t = findTouchById(e.changedTouches, dragState.touchId);
+          if (!t) return;
+          endDrag(isCancelled);
+        }
+
+        cardEl.addEventListener('touchend', function (e) { onTouchFinish(e, false); }, { passive: true });
+        cardEl.addEventListener('touchcancel', function (e) { onTouchFinish(e, true); }, { passive: true });
+
+        // Desktop Mouse / Pen Handlers (skip touch pointerType to avoid double-handling)
+        cardEl.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'touch') return;
+          if (!cardEl.classList.contains('is-top') || cardEl.getAttribute('data-committed') === '1') return;
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.target && e.target.closest && e.target.closest('a, button')) return;
+          if (dragState.active) return;
+          beginDrag('pointer', e.clientX, e.clientY, null, e.pointerId);
+          if (cardEl.setPointerCapture) {
+            try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+
+        cardEl.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
+          if (!dragState.active || dragState.inputType !== 'pointer' || dragState.cardEl !== cardEl) return;
+          updateDrag(e.clientX, e.clientY);
+        });
+
+        cardEl.addEventListener('pointerup', function (e) {
+          if (e.pointerType === 'touch') return;
+          if (!dragState.active || dragState.inputType !== 'pointer' || dragState.cardEl !== cardEl) return;
+          endDrag(false);
+        });
+
+        cardEl.addEventListener('pointercancel', function (e) {
+          if (e.pointerType === 'touch') return;
+          if (!dragState.active || dragState.inputType !== 'pointer' || dragState.cardEl !== cardEl) return;
+          endDrag(true);
+        });
+      }
+
+      function commitSwipe(direction, cardEl, releaseDy) {
+        var stage = document.getElementById('deckStage');
+        var el = cardEl || stage.querySelector('.swipe-card.is-top:not([data-committed="1"])');
+        var deck = getFilteredDeck();
+        if (deck.length === 0) return;
+
+        var targetId = el ? el.getAttribute('data-card-id') : deck[0].id;
+        var item = deck.find(function (d) { return d.id === targetId; }) || deck[0];
+
+        if (el) {
+          if (el.getAttribute('data-committed') === '1') return;
+          el.setAttribute('data-committed', '1');
+          el.style.pointerEvents = 'none';
+          el.style.zIndex = '10';
+          el.classList.remove('is-top', 'is-dragging');
+          el.classList.add('animating');
+          void el.offsetWidth;
+
+          var outY = (typeof releaseDy === 'number') ? releaseDy : 24;
+          if (direction === 'right') {
+            el.style.transform = 'translate3d(540px, ' + outY + 'px, 0) rotate(18deg)';
+            el.style.opacity = '0';
+          } else if (direction === 'left') {
+            el.style.transform = 'translate3d(-540px, ' + outY + 'px, 0) rotate(-18deg)';
+            el.style.opacity = '0';
+          } else {
+            el.style.transform = 'translate3d(0, -560px, 0) scale(0.95)';
+            el.style.opacity = '0';
+          }
+        }
+
+        if (state.priorityTopId === item.id) {
+          state.priorityTopId = null;
+        }
+
+        if (direction === 'left') {
+          if (state.skippedIds.indexOf(item.id) === -1) state.skippedIds.push(item.id);
+          state.history.push({ id: item.id, action: 'skip' });
+        } else if (direction === 'right') {
+          if (state.trackedIds.indexOf(item.id) === -1) state.trackedIds.push(item.id);
+          state.history.push({ id: item.id, action: 'track' });
+        } else if (direction === 'up') {
+          if (state.trackedIds.indexOf(item.id) === -1) state.trackedIds.push(item.id);
+          if (state.prioIds.indexOf(item.id) === -1) state.prioIds.push(item.id);
+          state.history.push({ id: item.id, action: 'prio' });
+        }
+
+        var nextDeck = getFilteredDeck();
+        syncDeckMetaUI(nextDeck, getTotalInCurrentFilter());
+
+        if (nextDeck.length === 0) {
+          setTimeout(function () {
+            if (getFilteredDeck().length === 0) renderDeck();
+          }, 210);
+          return;
+        }
+
+        // Immediately promote existing back card to top without destroying/rebuilding DOM
+        var backCard = stage.querySelector('.swipe-card.is-back-1:not([data-committed="1"])');
+        if (backCard && backCard.getAttribute('data-card-id') === nextDeck[0].id) {
+          backCard.classList.remove('is-back-1');
+          backCard.classList.add('animating', 'is-top');
+          attachCardPhysics(backCard);
+
+          if (nextDeck.length > 1) {
+            var existingNext = stage.querySelector('.swipe-card[data-card-id="' + nextDeck[1].id + '"]');
+            if (!existingNext) {
+              stage.insertAdjacentHTML('afterbegin', buildCardHTML(nextDeck[1], 'is-back-1'));
+              bindExternalLinkGuards(stage);
+            }
+          }
+
+          setTimeout(function () {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+            if (backCard && backCard.getAttribute('data-committed') !== '1') {
+              backCard.classList.remove('animating');
+            }
+          }, 230);
+        } else {
+          setTimeout(function () { renderDeck(); }, 180);
+        }
+      }
+
+      function rewindLast() {
+        if (state.history.length === 0) return;
+        var last = state.history.pop();
+        state.trackedIds = state.trackedIds.filter(function (id) { return id !== last.id; });
+        state.skippedIds = state.skippedIds.filter(function (id) { return id !== last.id; });
+        state.prioIds = state.prioIds.filter(function (id) { return id !== last.id; });
+        state.priorityTopId = last.id;
+        renderDeck();
+      }
+
+      // QUEUE Slide-Over Drawer
+      function openQueueDrawer() {
+        var deck = getFilteredDeck();
+        document.getElementById('queueDrawerSub').textContent = deck.length + ' CARDS REMAINING IN WIRE';
+        var list = document.getElementById('queueDrawerList');
+        if (deck.length === 0) {
+          list.innerHTML = '<div style="font-size:13px; color:var(--text-secondary); padding:20px 0; text-align:center;">No cards remaining in the current wire filter.</div>';
+        } else {
+          list.innerHTML = deck.slice(0, 60).map(function (item, idx) {
+            var e = getEntity(item);
+            return '<div class="list-row" style="cursor:default;">' +
+              '<div class="list-row-main" style="cursor:pointer;" data-q-brief="' + item.id + '">' +
+                '<div class="list-row-tag">' + (idx === 0 ? 'ACTIVE &middot; ' : '#' + (idx + 1) + ' &middot; ') + escapeHtml(e.name) + ' &middot; ' + escapeHtml(catLabel(item.cat)) + '</div>' +
+                '<div class="list-row-title">' + escapeHtml(item.headline) + '</div>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
+                '<span class="list-row-heat" style="color:' + (item.heat >= 90 ? 'var(--heat-red)' : 'var(--amber)') + '">' + item.heat + '%</span>' +
+                (idx > 0 ? '<button type="button" class="queue-jump-btn" data-q-jump="' + item.id + '">TOP</button>' : '') +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+        document.getElementById('queueDrawer').classList.add('open');
+      }
+
+      function closeQueueDrawer() {
+        document.getElementById('queueDrawer').classList.remove('open');
+      }
+
+      // Deep Dive Intelligence Drawer
+      function openBriefDrawer(itemId) {
+        var item = findNewsById(itemId);
+        if (!item) return;
+        var entity = getEntity(item);
+        var isCo = !!companyById[item.entityId];
+        state.activeBriefId = item.id;
+
+        var srcMeta = getSourceMetadata(item, entity);
+        document.getElementById('drawerMeta').textContent = 'RANK #' + entity.rank + ' \u00B7 ' + entity.name.toUpperCase() + ' \u00B7 ' + catLabel(item.cat);
+        document.getElementById('drawerSource').textContent = srcMeta.publisher + ' \u00B7 ' + srcMeta.origin;
+        document.getElementById('drawerArt').innerHTML = buildArtworkSVG(item, entity, true);
+        document.getElementById('drawerHeadline').textContent = item.headline;
+        document.getElementById('drawerSummary').textContent = item.summary;
+
+        document.getElementById('drawerMetrics').innerHTML =
+          '<div class="metric-cell"><div class="metric-label">' + (isCo ? 'TICKER / VALUATION' : 'ISO / KNOWN AI INVESTMENT') + '</div><div class="metric-val" style="color:var(--amber)">' + escapeHtml(isCo ? (entity.ticker + ' \u00B7 ' + entity.valuation) : (entity.code + ' \u00B7 ' + entity.investment)) + '</div></div>' +
+          '<div class="metric-cell"><div class="metric-label">MARKET IMPACT</div><div class="metric-val" style="color:var(--bull-green); font-size:12.5px;">' + escapeHtml(item.impact) + '</div></div>';
+
+        var srcBlock = document.getElementById('drawerSourceOrigin');
+        if (srcBlock) {
+          srcBlock.innerHTML =
+            '<div class="source-origin-head">' +
+              '<span class="source-origin-title">SOURCE &amp; ORIGIN</span>' +
+              '<span class="source-verify-tag">' + escapeHtml(srcMeta.verificationTag) + '</span>' +
+            '</div>' +
+            '<div class="source-origin-grid">' +
+              '<div><div class="source-meta-label">Published By</div><div class="source-meta-val">' + escapeHtml(srcMeta.publisher) + ' (' + escapeHtml(srcMeta.deskNote) + ')</div></div>' +
+              '<div><div class="source-meta-label">Location / Origin</div><div class="source-meta-val">' + escapeHtml(srcMeta.origin) + '</div></div>' +
+              '<div style="grid-column:1/-1;"><div class="source-meta-label">Timestamp</div><div class="source-meta-val">' + escapeHtml(srcMeta.timestamp) + '</div></div>' +
+            '</div>' +
+            '<a href="' + escapeHtml(srcMeta.sourceUrl) + '" target="_blank" rel="noopener noreferrer" class="btn-source-link">OPEN ORIGINAL SOURCE &#8599;</a>';
+          bindExternalLinkGuards(srcBlock);
+        }
+
+        var pts = item.spark || [70,72,75,78,80,82,85,88,89,90];
+        var minV = Math.min.apply(null, pts) - 4;
+        var maxV = Math.max.apply(null, pts) + 2;
+        var span = Math.max(1, maxV - minV);
+        var w = 420;
+        var h = 58;
+        var coords = pts.map(function (v, idx) {
+          var x = (idx / (pts.length - 1)) * w;
+          var y = h - ((v - minV) / span) * (h - 10) - 5;
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        });
+        var lastPt = coords[coords.length - 1].split(',');
+        document.getElementById('drawerSparkPeak').textContent = 'PEAK ' + Math.max.apply(null, pts) + '%';
+        document.getElementById('drawerSparkline').innerHTML =
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:62px; display:block;">' +
+            '<defs><linearGradient id="spGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00D2FF" stop-opacity="0.35"/><stop offset="100%" stop-color="#00D2FF" stop-opacity="0"/></linearGradient></defs>' +
+            '<polygon points="0,' + h + ' ' + coords.join(' ') + ' ' + w + ',' + h + '" fill="url(#spGrad)"/>' +
+            '<polyline points="' + coords.join(' ') + '" fill="none" stroke="#00D2FF" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<circle cx="' + lastPt[0] + '" cy="' + lastPt[1] + '" r="4" fill="#FF9D00"/>' +
+          '</svg>';
+
+        document.getElementById('drawerVerifiedLbl').textContent = 'FACT-CHECKED SIGNAL ' + item.verified + '%';
+        document.getElementById('drawerSensationalLbl').textContent = 'SENSATIONALISM / HEAT ' + item.sensational + '%';
+        document.getElementById('drawerVerifiedBar').style.width = item.verified + '%';
+        document.getElementById('drawerSensationalBar').style.width = item.sensational + '%';
+
+        document.getElementById('drawerBullets').innerHTML = item.bullets.map(function (b) {
+          return '<li>' + escapeHtml(b) + '</li>';
+        }).join('');
+
+        var drawerEl = document.getElementById('briefDrawer');
+        drawerEl.classList.add('open');
+        var drawerBodyEl = drawerEl.querySelector('.drawer-body');
+        if (drawerBodyEl) drawerBodyEl.scrollTop = 0;
+      }
+
+      function closeBriefDrawer() {
+        document.getElementById('briefDrawer').classList.remove('open');
+        state.activeBriefId = null;
+      }
+
+      // Directory Modal
+      function renderDirectory() {
+        var listEl = document.getElementById('dirList');
+        var q = state.dirQuery.trim().toLowerCase();
+        var source = state.dirTab === 'companies'
+          ? COMPANIES.slice().sort(function (a, b) { return b.valuationUsdB - a.valuationUsdB; })
+          : COUNTRIES.slice().sort(function (a, b) { return b.investmentUsdB - a.investmentUsdB; });
+
+        var filtered = source.filter(function (e) {
+          if (!q) return true;
+          var hay = ('#' + e.rank + ' ' + e.name + ' ' + (e.ticker || e.code) + ' ' + (e.valuation || e.investment) + ' ' + e.focus).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px; text-align:center; color:var(--text-secondary);">No matching AI companies or countries found.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (e) {
+          var isCo = state.dirTab === 'companies';
+          var code = isCo ? e.ticker : e.code;
+          var subRight = isCo ? e.valuation : (e.investment + ' \u00B7 ' + e.tier);
+          return '<button type="button" class="dir-item" data-dir-mode="' + state.dirTab + '" data-dir-id="' + e.id + '">' +
+            '<div class="dir-item-top"><span>#' + e.rank + ' &middot; ' + escapeHtml(code) + '</span><span>' + escapeHtml(subRight) + '</span></div>' +
+            '<div class="dir-item-name">' + escapeHtml(e.name) + '</div>' +
+            '<div class="dir-item-sub">' + escapeHtml(e.focus) + '</div>' +
+          '</button>';
+        }).join('');
+      }
+
+      function openDirectory() {
+        state.dirTab = state.mode;
+        document.getElementById('dirTabCompanies').classList.toggle('active', state.dirTab === 'companies');
+        document.getElementById('dirTabCountries').classList.toggle('active', state.dirTab === 'countries');
+        renderDirectory();
+        document.getElementById('directoryModal').classList.add('open');
+        setTimeout(function () {
+          var inp = document.getElementById('dirSearchInput');
+          if (inp) inp.focus();
+        }, 40);
+      }
+
+      function closeDirectory() {
+        document.getElementById('directoryModal').classList.remove('open');
+      }
+
+      function resetCategoryToAll() {
+        state.category = 'ALL';
+        var allBtns = document.querySelectorAll('#categoryTabs .cat-btn');
+        for (var i = 0; i < allBtns.length; i++) {
+          allBtns[i].classList.toggle('active', allBtns[i].getAttribute('data-cat') === 'ALL');
+        }
+      }
+
+      function applyModeUI(mode) {
+        state.mode = mode;
+        document.getElementById('modeCompaniesBtn').classList.toggle('active', mode === 'companies');
+        document.getElementById('modeCountriesBtn').classList.toggle('active', mode === 'countries');
+        document.getElementById('modeCompaniesBtn').setAttribute('aria-selected', mode === 'companies' ? 'true' : 'false');
+        document.getElementById('modeCountriesBtn').setAttribute('aria-selected', mode === 'countries' ? 'true' : 'false');
+      }
+
+      function setMode(mode) {
+        applyModeUI(mode);
+        state.entityFilter = 'ALL';
+        state.priorityTopId = null;
+        renderAll();
+        scrollActivePillIntoView();
+      }
+
+      function selectEntity(targetMode, entityId) {
+        if (targetMode && targetMode !== state.mode) {
+          applyModeUI(targetMode);
+        }
+        state.entityFilter = entityId || 'ALL';
+        state.priorityTopId = null;
+        resetCategoryToAll();
+
+        // Ensure selecting a specific company/country always renders its fresh deck from index 0
+        if (state.entityFilter !== 'ALL') {
+          var entityItemIds = getAllModeItems()
+            .filter(function (item) { return itemMatchesEntity(item, state.entityFilter); })
+            .map(function (item) { return item.id; });
+          var remainingForEntity = entityItemIds.filter(function (id) {
+            return state.trackedIds.indexOf(id) === -1 && state.skippedIds.indexOf(id) === -1;
+          });
+          if (remainingForEntity.length === 0 && entityItemIds.length > 0) {
+            state.trackedIds = state.trackedIds.filter(function (id) { return entityItemIds.indexOf(id) === -1; });
+            state.skippedIds = state.skippedIds.filter(function (id) { return entityItemIds.indexOf(id) === -1; });
+            state.prioIds = state.prioIds.filter(function (id) { return entityItemIds.indexOf(id) === -1; });
+          }
+        }
+
+        renderAll();
+        scrollActivePillIntoView();
+      }
+
+      function renderAll() {
+        renderEntityStrip();
+        renderDeck();
+      }
+
+      // Silent internal 90 - 120 minute (5,400,000 - 7,200,000 ms) live RSS background refresh
+      function scheduleSilentRefresh() {
+        var delay = 5400000 + Math.floor(Math.random() * 1800000);
+        setTimeout(function () {
+          try {
+            fetchLiveRssWire({ replace: true });
+          } catch (_) {}
+          scheduleSilentRefresh();
+        }, delay);
+      }
+
+      function init() {
+        try {
+          renderTicker();
+          renderAll();
+          // Always pull fresh live news immediately on open — never serve stale yesterday queue
+          fetchLiveRssWire({ replace: true, force: true });
+          scheduleSilentRefresh();
+
+          // Auto-refresh & reset deck to newest story when returning to tab/unlocking phone
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+              var elapsed = Date.now() - state.lastLiveFetchStartedAt;
+              if (elapsed > 3000) {
+                if (elapsed > 300000) {
+                  COMPANY_NEWS = [];
+                  COUNTRY_NEWS = [];
+                  resetDeckSessionState();
+                }
+                fetchLiveRssWire({ replace: true, force: true });
+              }
+            }
+          });
+
+          document.getElementById('modeCompaniesBtn').addEventListener('click', function () { setMode('companies'); });
+          document.getElementById('modeCountriesBtn').addEventListener('click', function () { setMode('countries'); });
+
+          document.getElementById('categoryTabs').addEventListener('click', function (e) {
+            var btn = e.target.closest('.cat-btn');
+            if (!btn) return;
+            state.category = btn.getAttribute('data-cat');
+            var allBtns = document.querySelectorAll('#categoryTabs .cat-btn');
+            for (var i = 0; i < allBtns.length; i++) {
+              allBtns[i].classList.toggle('active', allBtns[i] === btn);
+            }
+            renderDeck();
+          });
+
+          var filterStripEl = document.getElementById('entityFilterStrip');
+          var stripLeftBtn = document.getElementById('stripLeftBtn');
+          var stripRightBtn = document.getElementById('stripRightBtn');
+
+          if (filterStripEl) {
+            filterStripEl.addEventListener('click', function (e) {
+              var pill = e.target.closest('.entity-pill');
+              if (!pill) return;
+              selectEntity(state.mode, pill.getAttribute('data-eid'));
+            });
+            filterStripEl.addEventListener('scroll', updateStripArrows, { passive: true });
+          }
+
+          if (stripLeftBtn && filterStripEl) {
+            stripLeftBtn.addEventListener('click', function () {
+              filterStripEl.scrollBy({ left: -280, behavior: 'smooth' });
+            });
+          }
+
+          if (stripRightBtn && filterStripEl) {
+            stripRightBtn.addEventListener('click', function () {
+              filterStripEl.scrollBy({ left: 280, behavior: 'smooth' });
+            });
+          }
+
+          var resizeRaf = null;
+          function handleViewportReflow() {
+            if (resizeRaf) cancelAnimationFrame(resizeRaf);
+            resizeRaf = requestAnimationFrame(function () {
+              resizeRaf = null;
+              if (dragState.rafId) {
+                cancelAnimationFrame(dragState.rafId);
+                dragState.rafId = 0;
+              }
+              dragState.active = false;
+              dragState.cardEl = null;
+              var topCard = document.querySelector('.swipe-card.is-top');
+              if (topCard) {
+                topCard.classList.remove('animating', 'is-dragging');
+                topCard.style.transform = '';
+                var sR = topCard.querySelector('.stamp-right');
+                var sL = topCard.querySelector('.stamp-left');
+                var sU = topCard.querySelector('.stamp-up');
+                if (sR) sR.style.opacity = 0;
+                if (sL) sL.style.opacity = 0;
+                if (sU) sU.style.opacity = 0;
+              }
+              updateStripArrows();
+              scrollActivePillIntoView();
+            });
+          }
+
+          window.addEventListener('resize', handleViewportReflow);
+          window.addEventListener('orientationchange', handleViewportReflow);
+
+          document.body.addEventListener('click', function (e) {
+            var tItem = e.target.closest('.ticker-item');
+            if (tItem) {
+              var tm = tItem.getAttribute('data-tmode');
+              var te = tItem.getAttribute('data-teid');
+              selectEntity(tm, te);
+            }
+          });
+
+          document.getElementById('btnRewind').addEventListener('click', rewindLast);
+          document.getElementById('btnSkip').addEventListener('click', function () { commitSwipe('left'); });
+          document.getElementById('btnPrio').addEventListener('click', function () { commitSwipe('up'); });
+          document.getElementById('btnTrack').addEventListener('click', function () { commitSwipe('right'); });
+          document.getElementById('btnBrief').addEventListener('click', function () {
+            var deck = getFilteredDeck();
+            if (deck.length > 0) openBriefDrawer(deck[0].id);
+          });
+
+          // Queue Drawer
+          document.getElementById('openQueueBtn').addEventListener('click', openQueueDrawer);
+          document.getElementById('closeQueueBtn').addEventListener('click', closeQueueDrawer);
+          document.getElementById('queueDrawer').addEventListener('click', function (e) {
+            if (e.target === this) { closeQueueDrawer(); return; }
+            var jBtn = e.target.closest('[data-q-jump]');
+            if (jBtn) {
+              state.priorityTopId = jBtn.getAttribute('data-q-jump');
+              closeQueueDrawer();
+              renderDeck();
+              return;
+            }
+            var bEl = e.target.closest('[data-q-brief]');
+            if (bEl) {
+              closeQueueDrawer();
+              openBriefDrawer(bEl.getAttribute('data-q-brief'));
+            }
+          });
+
+          // Brief Drawer
+          document.getElementById('closeDrawerBtn').addEventListener('click', closeBriefDrawer);
+          document.getElementById('briefDrawer').addEventListener('click', function (e) {
+            if (e.target === this) closeBriefDrawer();
+          });
+          document.getElementById('drawerSkipBtn').addEventListener('click', function () {
+            var id = state.activeBriefId;
+            closeBriefDrawer();
+            var deck = getFilteredDeck();
+            if (deck.length > 0 && deck[0].id === id) commitSwipe('left');
+            else if (id) {
+              if (state.skippedIds.indexOf(id) === -1) state.skippedIds.push(id);
+              state.trackedIds = state.trackedIds.filter(function (x) { return x !== id; });
+              renderDeck();
+            }
+          });
+          document.getElementById('drawerPrioBtn').addEventListener('click', function () {
+            var id = state.activeBriefId;
+            closeBriefDrawer();
+            var deck = getFilteredDeck();
+            if (deck.length > 0 && deck[0].id === id) commitSwipe('up');
+            else if (id) {
+              if (state.trackedIds.indexOf(id) === -1) state.trackedIds.push(id);
+              if (state.prioIds.indexOf(id) === -1) state.prioIds.push(id);
+              renderDeck();
+            }
+          });
+          document.getElementById('drawerTrackBtn').addEventListener('click', function () {
+            var id = state.activeBriefId;
+            closeBriefDrawer();
+            var deck = getFilteredDeck();
+            if (deck.length > 0 && deck[0].id === id) commitSwipe('right');
+            else if (id) {
+              if (state.trackedIds.indexOf(id) === -1) state.trackedIds.push(id);
+              renderDeck();
+            }
+          });
+
+          // Directory Modal
+          document.getElementById('openDirectoryBtn').addEventListener('click', openDirectory);
+          document.getElementById('closeDirBtn').addEventListener('click', closeDirectory);
+          document.getElementById('directoryModal').addEventListener('click', function (e) {
+            if (e.target === this) closeDirectory();
+          });
+          document.getElementById('dirTabCompanies').addEventListener('click', function () {
+            state.dirTab = 'companies';
+            this.classList.add('active');
+            document.getElementById('dirTabCountries').classList.remove('active');
+            renderDirectory();
+          });
+          document.getElementById('dirTabCountries').addEventListener('click', function () {
+            state.dirTab = 'countries';
+            this.classList.add('active');
+            document.getElementById('dirTabCompanies').classList.remove('active');
+            renderDirectory();
+          });
+          document.getElementById('dirSearchInput').addEventListener('input', function (e) {
+            state.dirQuery = e.target.value;
+            renderDirectory();
+          });
+          document.getElementById('dirList').addEventListener('click', function (e) {
+            var item = e.target.closest('.dir-item');
+            if (!item) return;
+            var dm = item.getAttribute('data-dir-mode');
+            var di = item.getAttribute('data-dir-id');
+            closeDirectory();
+            selectEntity(dm, di);
+          });
+
+          // Keyboard Shortcuts
+          document.addEventListener('keydown', function (e) {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+              if (e.key === 'Escape') closeDirectory();
+              return;
+            }
+            if (e.key === 'Escape') {
+              closeBriefDrawer();
+              closeQueueDrawer();
+              closeDirectory();
+              return;
+            }
+            if (document.getElementById('directoryModal').classList.contains('open') ||
+                document.getElementById('briefDrawer').classList.contains('open') ||
+                document.getElementById('queueDrawer').classList.contains('open')) {
+              return;
+            }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); commitSwipe('left'); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); commitSwipe('right'); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); commitSwipe('up'); }
+            else if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); rewindLast(); }
+            else if (e.key === 'b' || e.key === 'B' || e.key === 'Enter') {
+              var deck = getFilteredDeck();
+              if (deck.length > 0) openBriefDrawer(deck[0].id);
+            }
+          });
+        } catch (err) {
+          var st = document.getElementById('deckStage');
+          if (st) {
+            st.innerHTML = '<div class="empty-deck"><h3>WIRE INITIALIZATION ERROR</h3><p>' + escapeHtml(err && err.message ? err.message : 'Unable to initialize feed') + '</p></div>';
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

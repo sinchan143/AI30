@@ -1,0 +1,6 @@
+{
+  "name": "AI30",
+  "description": "Live Global AI Market & Country Wire — Bloomberg Terminal-style AI intelligence with Tinder-style swipe cards and 60-word news summaries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
