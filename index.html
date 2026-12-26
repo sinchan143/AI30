@@ -16,6 +16,30 @@
   <meta property="og:description" content="Live Global AI Market &amp; Country Wire — Bloomberg Terminal-style AI intelligence with Tinder-style swipe cards and 60-word news summaries." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  .filter-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; /* Smooth momentum glide on mobile */
+  touch-action: pan-x;               /* Tells Android Chrome to allow free horizontal dragging */
+  scroll-snap-type: none;            /* Removes the stop-and-snap feel so you can flick past 10+ items */
+  overscroll-behavior-x: contain;    /* Stops the browser from triggering Back/Forward swipe */
+  scroll-behavior: auto;             /* Instant finger response with no lag */
+  scrollbar-width: none;             /* Hides scrollbar on Firefox */
+  padding: 8px 16px;
+}
+
+.filter-scroll::-webkit-scrollbar {
+  display: none;                     /* Hides scrollbar on Chrome/Safari */
+}
+
+.filter-scroll button,
+.filter-scroll .pill {
+  flex: 0 0 auto;                    /* Stops pills from shrinking or squishing */
+  white-space: nowrap;               /* Keeps each name on one clean line */
+}
   <style>
     :root {
       --bg-terminal: #0B0D12;
