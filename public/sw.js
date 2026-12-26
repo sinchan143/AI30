@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai30-pwa-v6';
+const CACHE_NAME = 'ai30-pwa-v9';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

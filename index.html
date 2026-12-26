@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <!-- AI30 Build v6 -->
-  <meta name="build-version" content="AI30 Build v6" />
+  <!-- AI30 Build v9 -->
+  <meta name="build-version" content="AI30 Build v9" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -634,7 +634,7 @@
       white-space: nowrap;
     }
 
-    /* Procedural Artwork Header */
+    /* Dynamic Article Photo & Unique Editorial Banner Header */
     .card-art {
       position: relative;
       flex: 0 0 32%;
@@ -643,17 +643,35 @@
       width: 100%;
       overflow: hidden;
       border-bottom: 1px solid var(--border-slate);
-      background: #0D1017;
+      background: #0B0D12;
     }
 
     .card-art svg { width: 100%; height: 100%; display: block; }
 
+    .card-art-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .card-art-photo.is-loaded { opacity: 1; }
+
     .card-art-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(11,13,18,0.22) 0%, rgba(11,13,18,0.06) 45%, rgba(18,22,31,0.94) 100%);
+      background: linear-gradient(180deg, rgba(11,13,18,0.68) 0%, rgba(11,13,18,0.18) 38%, rgba(11,13,18,0.42) 62%, rgba(11,13,18,0.92) 100%);
       pointer-events: none;
+      z-index: 2;
     }
+
+    .card-art-overlay-top,
+    .card-art-overlay-bottom { z-index: 3; }
 
     .card-art-overlay-top {
       position: absolute;
@@ -1105,15 +1123,19 @@
     }
 
     .drawer-art {
-      height: 82px;
+      height: 112px;
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid var(--border-slate);
       position: relative;
       flex-shrink: 0;
+      background: #0B0D12;
     }
 
     .drawer-art svg { width: 100%; height: 100%; display: block; }
+    .drawer-art .card-art-scrim {
+      background: linear-gradient(180deg, rgba(11,13,18,0.24) 0%, rgba(11,13,18,0.12) 50%, rgba(11,13,18,0.72) 100%);
+    }
 
     .dossier-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
@@ -1903,6 +1925,8 @@
         return parsePublishedAtMs(item.pubDate);
       }
 
+      var LIVE_REFRESH_INTERVAL_MS = 3600000; // 60 minutes
+
       function sortFeedNewestFirst(arr) {
         arr.sort(function (a, b) {
           var diff = getItemTimestampMs(b) - getItemTimestampMs(a);
@@ -1915,16 +1939,15 @@
       var MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
       function formatTimeAgo(mins, item) {
-        var ms = item ? getItemTimestampMs(item) : (Date.now() - mins * 60000);
+        var nowMs = Date.now();
+        var ms = item ? getItemTimestampMs(item) : (nowMs - mins * 60000);
         if (!ms) return 'Just now';
-        var diffMins = Math.max(1, Math.round((Date.now() - ms) / 60000));
-        if (diffMins < 60) return diffMins + 'm ago';
-        var hrs = Math.floor(diffMins / 60);
-        if (hrs < 24) return hrs + 'h ' + (diffMins % 60) + 'm ago';
-        var days = Math.floor(hrs / 24);
-        if (days < 14) return days + 'd ago';
-        var dt = new Date(ms);
-        return MONTH_ABBR[dt.getUTCMonth()] + ' ' + dt.getUTCDate() + ', ' + dt.getUTCFullYear();
+        var diffMs = Math.max(0, nowMs - ms);
+        var diffMins = Math.round(diffMs / 60000);
+        if (diffMins < 30) return 'Just now';
+        if (diffMins < 300) return 'A few hours ago';
+        if (diffMins < 1440) return 'Today';
+        return 'Recent';
       }
 
       function formatReportTimestamp(mins, item) {
@@ -2141,6 +2164,131 @@
         return 'BREAKING';
       }
 
+      function decodeHtmlEntities(str) {
+        return String(str || '')
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'")
+          .replace(/&#x27;/gi, "'")
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>');
+      }
+
+      function sanitizeArticleImageUrl(rawUrl) {
+        if (!rawUrl) return '';
+        var u = decodeHtmlEntities(String(rawUrl).trim());
+        if (!u) return '';
+        if (u.indexOf('//') === 0) u = 'https:' + u;
+        if (!/^https?:\/\//i.test(u)) return '';
+        if (/^http:\/\//i.test(u)) {
+          u = 'https://' + u.slice(7);
+        }
+        var lower = u.toLowerCase();
+        // Skip tracking pixels, audio/video enclosures, PDFs, and generic avatars
+        if (/\.(mp3|mp4|m4a|wav|ogg|webm|pdf|xml|zip)(\?|$|#)/.test(lower)) return '';
+        if (/(1x1|pixel|spacer|blank\.gif|doubleclick|feedburner|gravatar\.com|emoji|s\.w\.org\/images\/core\/emoji|scorecardresearch|analytics)/.test(lower)) return '';
+        return u;
+      }
+
+      function extractFirstImgFromHtml(html) {
+        if (!html) return '';
+        var s = String(html);
+        var match = s.match(/<img\b[^>]*?(?:data-lazy-src|data-src|src)=["']([^"']+)["']/i);
+        if (match && match[1]) {
+          var clean = sanitizeArticleImageUrl(match[1]);
+          if (clean) return clean;
+        }
+        var srcsetMatch = s.match(/<img\b[^>]*?srcset=["']([^"']+)["']/i);
+        if (srcsetMatch && srcsetMatch[1]) {
+          var firstSrc = srcsetMatch[1].split(',')[0].trim().split(/\s+/)[0];
+          var cleanSet = sanitizeArticleImageUrl(firstSrc);
+          if (cleanSet) return cleanSet;
+        }
+        return '';
+      }
+
+      function extractImageFromRss2JsonItem(it) {
+        if (!it) return '';
+        if (it.enclosure && typeof it.enclosure === 'object') {
+          var encType = String(it.enclosure.type || '').toLowerCase();
+          if (!encType || encType.indexOf('image') !== -1) {
+            var eLink = sanitizeArticleImageUrl(it.enclosure.link || it.enclosure.url || it.enclosure.thumbnail);
+            if (eLink) return eLink;
+          }
+        }
+        var thumb = sanitizeArticleImageUrl(it.thumbnail);
+        if (thumb) return thumb;
+        if (Array.isArray(it.enclosures)) {
+          for (var i = 0; i < it.enclosures.length; i++) {
+            var enc = it.enclosures[i];
+            if (enc && (!enc.type || String(enc.type).toLowerCase().indexOf('image') !== -1)) {
+              var ec = sanitizeArticleImageUrl(enc.link || enc.url);
+              if (ec) return ec;
+            }
+          }
+        }
+        if (it['media:content']) {
+          var mc = it['media:content'];
+          var mcUrl = sanitizeArticleImageUrl(typeof mc === 'string' ? mc : (mc.url || (mc.$ && mc.$.url)));
+          if (mcUrl) return mcUrl;
+        }
+        if (it['media:thumbnail']) {
+          var mt = it['media:thumbnail'];
+          var mtUrl = sanitizeArticleImageUrl(typeof mt === 'string' ? mt : (mt.url || (mt.$ && mt.$.url)));
+          if (mtUrl) return mtUrl;
+        }
+        return extractFirstImgFromHtml(it.content) || extractFirstImgFromHtml(it.description);
+      }
+
+      function extractImageFromXmlNode(node, descHtml) {
+        if (!node) return '';
+        // 1. enclosure
+        var encs = node.getElementsByTagName('enclosure');
+        for (var i = 0; i < encs.length; i++) {
+          var et = String(encs[i].getAttribute('type') || '').toLowerCase();
+          if (!et || et.indexOf('image') !== -1) {
+            var eu = sanitizeArticleImageUrl(encs[i].getAttribute('url'));
+            if (eu) return eu;
+          }
+        }
+        // 2. media:content (namespace-safe)
+        var mediaContent = node.getElementsByTagName('media:content');
+        for (var j = 0; j < mediaContent.length; j++) {
+          var mUrl = sanitizeArticleImageUrl(mediaContent[j].getAttribute('url'));
+          if (mUrl) return mUrl;
+        }
+        if (node.getElementsByTagNameNS) {
+          var nsMedia = node.getElementsByTagNameNS('http://search.yahoo.com/mrss/', 'content');
+          for (var k = 0; k < nsMedia.length; k++) {
+            var nmu = sanitizeArticleImageUrl(nsMedia[k].getAttribute('url'));
+            if (nmu) return nmu;
+          }
+        }
+        // 3. media:thumbnail (namespace-safe)
+        var mediaThumb = node.getElementsByTagName('media:thumbnail');
+        for (var m = 0; m < mediaThumb.length; m++) {
+          var tUrl = sanitizeArticleImageUrl(mediaThumb[m].getAttribute('url'));
+          if (tUrl) return tUrl;
+        }
+        if (node.getElementsByTagNameNS) {
+          var nsThumb = node.getElementsByTagNameNS('http://search.yahoo.com/mrss/', 'thumbnail');
+          for (var p = 0; p < nsThumb.length; p++) {
+            var ntu = sanitizeArticleImageUrl(nsThumb[p].getAttribute('url'));
+            if (ntu) return ntu;
+          }
+        }
+        // 4. itunes:image / thumbnail
+        var itunesImg = node.getElementsByTagName('itunes:image');
+        if (itunesImg && itunesImg[0]) {
+          var iu = sanitizeArticleImageUrl(itunesImg[0].getAttribute('href'));
+          if (iu) return iu;
+        }
+        // 5. content:encoded or description <img> tag
+        var encoded = node.getElementsByTagName('content:encoded');
+        var encHtml = (encoded && encoded[0]) ? encoded[0].textContent : '';
+        return extractFirstImgFromHtml(encHtml) || extractFirstImgFromHtml(descHtml);
+      }
+
       function parseRssXmlText(xmlText, outlet) {
         var out = [];
         try {
@@ -2159,8 +2307,9 @@
             }
             var pubDate = dEl ? dEl.textContent.trim() : '';
             var desc = descEl ? descEl.textContent : '';
+            var imageUrl = extractImageFromXmlNode(n, desc);
             if (title && isValidVerifiedSourceUrl(link) && !/^Sponsored:/i.test(title)) {
-              out.push({ outlet: outlet, title: title, link: link, pubDate: pubDate, desc: desc });
+              out.push({ outlet: outlet, title: title, link: link, pubDate: pubDate, desc: desc, imageUrl: imageUrl });
             }
           }
         } catch (_) {}
@@ -2196,7 +2345,8 @@
                 title: stripRssHtml(it.title),
                 link: String(it.link || '').trim(),
                 pubDate: String(it.pubDate || '').trim(),
-                desc: String(it.description || it.content || '')
+                desc: String(it.description || it.content || ''),
+                imageUrl: extractImageFromRss2JsonItem(it)
               };
             }).filter(function (it) {
               return it.title && isValidVerifiedSourceUrl(it.link) && !/^Sponsored:/i.test(it.title);
@@ -2248,6 +2398,7 @@
           sensational: 5,
           source: raw.outlet,
           sourceUrl: raw.link,
+          imageUrl: sanitizeArticleImageUrl(raw.imageUrl),
           spark: spark,
           bullets: [
             'Published by ' + raw.outlet + ' (' + (host || raw.outlet) + ') on ' + dateLbl + '.',
@@ -2342,6 +2493,10 @@
         rssFetchInFlight = true;
         state.lastLiveFetchStartedAt = Date.now();
 
+        if (forceReplace) {
+          resetDeckSessionState();
+        }
+
         if (forceReplace || COMPANY_NEWS.length === 0) {
           state.isLoadingLive = true;
           renderDeck();
@@ -2357,8 +2512,8 @@
           if (classified.companies.length === 0 && classified.countries.length === 0) {
             return false;
           }
-          COMPANY_NEWS = classified.companies;
-          COUNTRY_NEWS = classified.countries;
+          COMPANY_NEWS = sortFeedNewestFirst(classified.companies);
+          COUNTRY_NEWS = sortFeedNewestFirst(classified.countries);
           state.lastLiveSuccessAt = Date.now();
           state.isLoadingLive = false;
           if (resetIndex) {
@@ -2384,7 +2539,7 @@
                 if (gen !== rssFetchGeneration) return;
                 for (var j = 0; j < items2.length; j++) collected.push(items2[j]);
                 rssFetchInFlight = false;
-                var updated = applySnapshot(!showedFast && forceReplace);
+                var updated = applySnapshot(forceReplace);
                 if (!updated && !showedFast) {
                   state.isLoadingLive = false;
                   renderDeck();
@@ -2422,154 +2577,227 @@
           .replace(/"/g, '&quot;');
       }
 
-      // Procedural High-Contrast SVG Artwork Generator
-      function buildArtworkSVG(item, entity, compact) {
-        var isCompany = !!companyById[item.entityId];
-        return isCompany ? buildCompanySVG(entity, compact) : buildCountrySVG(entity, compact);
+      // Deterministic hash so every article gets a unique, reproducible dark editorial banner
+      function hashBannerSeed(str) {
+        var h = 2166136261;
+        var s = String(str || 'ai30');
+        for (var i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
       }
 
-      function buildCompanySVG(c, compact) {
-        var c1 = c.c1 || '#FF9D00';
-        var c2 = c.c2 || '#00D2FF';
-        var c3 = c.c3 || c1;
-        var c4 = c.c4 || c2;
-        var bg = c.bg || '#10141E';
-        var motifMarkup = '';
+      var CATEGORY_BANNER_PALETTES = {
+        BREAKING: [
+          { bg0: '#1D090E', bg1: '#0B0D12', a1: '#FF2D37', a2: '#FF7847', a3: '#FFD166' },
+          { bg0: '#1B0C14', bg1: '#0B0D12', a1: '#F43F5E', a2: '#FF9D00', a3: '#FDE047' },
+          { bg0: '#190A0A', bg1: '#0B0D12', a1: '#EF4444', a2: '#38BDF8', a3: '#FF9D00' }
+        ],
+        POLICY: [
+          { bg0: '#071724', bg1: '#0B0D12', a1: '#00D2FF', a2: '#6366F1', a3: '#38BDF8' },
+          { bg0: '#0A1328', bg1: '#0B0D12', a1: '#3B82F6', a2: '#22D3EE', a3: '#A78BFA' },
+          { bg0: '#061B1E', bg1: '#0B0D12', a1: '#06B6D4', a2: '#14B8A6', a3: '#FF9D00' }
+        ],
+        FINANCIAL: [
+          { bg0: '#071B15', bg1: '#0B0D12', a1: '#00E576', a2: '#14B8A6', a3: '#F59E0B' },
+          { bg0: '#08181D', bg1: '#0B0D12', a1: '#10B981', a2: '#00D2FF', a3: '#FBBF24' },
+          { bg0: '#13160A', bg1: '#0B0D12', a1: '#84CC16', a2: '#00E576', a3: '#FF9D00' }
+        ],
+        CONTROVERSY: [
+          { bg0: '#1F1107', bg1: '#0B0D12', a1: '#FF9D00', a2: '#FF2D37', a3: '#FB7185' },
+          { bg0: '#1B0B1B', bg1: '#0B0D12', a1: '#F97316', a2: '#E11D48', a3: '#C084FC' },
+          { bg0: '#1A0F0A', bg1: '#0B0D12', a1: '#F59E0B', a2: '#DC2626', a3: '#38BDF8' }
+        ]
+      };
 
-        if (c.motif === 'spectrum') {
-          motifMarkup =
-            '<path d="M-20,120 Q120,20 260,90 T520,40" fill="none" stroke="' + c1 + '" stroke-width="10" stroke-opacity="0.72"/>' +
-            '<path d="M-20,136 Q130,40 270,105 T520,60" fill="none" stroke="' + c4 + '" stroke-width="8" stroke-opacity="0.72"/>' +
-            '<path d="M-20,150 Q140,60 280,120 T520,80" fill="none" stroke="' + c3 + '" stroke-width="7" stroke-opacity="0.75"/>' +
-            '<path d="M-20,164 Q150,80 290,135 T520,100" fill="none" stroke="' + c2 + '" stroke-width="7" stroke-opacity="0.75"/>';
-        } else if (c.motif === 'panes') {
-          motifMarkup =
-            '<g transform="translate(310, 26) skewX(-12)">' +
-              '<rect x="0" y="0" width="46" height="46" fill="' + c1 + '" fill-opacity="0.82"/>' +
-              '<rect x="54" y="0" width="46" height="46" fill="' + c2 + '" fill-opacity="0.82"/>' +
-              '<rect x="0" y="54" width="46" height="46" fill="' + c3 + '" fill-opacity="0.82"/>' +
-              '<rect x="54" y="54" width="46" height="46" fill="' + c4 + '" fill-opacity="0.82"/>' +
+      var BANNER_PATTERNS = ['mesh', 'bars', 'rings', 'waves', 'facets', 'dots', 'beams', 'candles', 'circuit', 'horizon'];
+
+      function getCardArtVariant(item, entity, prevPatternIdx) {
+        var seedStr = String(item.headline || '') + '|' + String(item.source || '') + '|' + String(item.entityId || '') + '|' + String(item.cat || '');
+        var h = hashBannerSeed(seedStr);
+        var patIdx = h % BANNER_PATTERNS.length;
+        if (typeof prevPatternIdx === 'number' && patIdx === prevPatternIdx) {
+          patIdx = (patIdx + 1 + ((h >>> 4) % (BANNER_PATTERNS.length - 1))) % BANNER_PATTERNS.length;
+        }
+        return { hash: h, patternIdx: patIdx, pattern: BANNER_PATTERNS[patIdx] };
+      }
+
+      // Unique high-contrast dark editorial fallback artwork (10 distinct patterns x category palettes x seeded positions)
+      function buildArtworkSVG(item, entity, compact, prevPatternIdx) {
+        var variant = getCardArtVariant(item, entity, prevPatternIdx);
+        var h = variant.hash;
+        var pat = variant.pattern;
+        var palettes = CATEGORY_BANNER_PALETTES[item.cat] || CATEGORY_BANNER_PALETTES.POLICY;
+        var pal = palettes[(h >>> 3) % palettes.length];
+        var gradId = 'g_' + (h.toString(36)) + (compact ? 'c' : 'f');
+        var radId = 'r_' + (h.toString(36)) + (compact ? 'c' : 'f');
+        var rad2Id = 'q_' + (h.toString(36)) + (compact ? 'c' : 'f');
+
+        // Seeded coordinates so even the same pattern looks distinct on different cards
+        var fx = 18 + ((h >>> 5) % 68);
+        var fy = 20 + ((h >>> 9) % 58);
+        var fx2 = 10 + ((h >>> 13) % 80);
+        var fy2 = 16 + ((h >>> 17) % 66);
+        var angle = ((h >>> 2) % 6) * 30;
+        var badgeMark = (entity && (entity.ticker || entity.code)) ? String(entity.ticker || entity.code) : 'AI';
+        var art = '';
+
+        if (pat === 'mesh') {
+          art =
+            '<g opacity="0.28" stroke="' + pal.a2 + '" stroke-width="0.7">' +
+              '<path d="M0,40 H500 M0,80 H500 M0,120 H500 M80,0 V160 M160,0 V160 M240,0 V160 M320,0 V160 M400,0 V160"/>' +
             '</g>' +
-            '<line x1="20" y1="80" x2="280" y2="80" stroke="' + c3 + '" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.5"/>';
-        } else if (c.motif === 'ibm8') {
-          var bars = '';
-          for (var b = 0; b < 8; b++) {
-            var y = 26 + b * 13;
-            var w = 180 + ((b % 3) * 35);
-            bars += '<rect x="' + (250 - (b % 2) * 20) + '" y="' + y + '" width="' + w + '" height="7" fill="' + c1 + '" fill-opacity="' + (0.45 + b * 0.06) + '"/>';
+            '<circle cx="' + (fx * 5) + '" cy="' + (fy * 1.6) + '" r="68" fill="none" stroke="' + pal.a1 + '" stroke-width="1.6" stroke-opacity="0.45"/>' +
+            '<circle cx="' + (fx * 5) + '" cy="' + (fy * 1.6) + '" r="34" fill="' + pal.a1 + '" fill-opacity="0.16"/>';
+        } else if (pat === 'bars') {
+          for (var b = 0; b < 14; b++) {
+            var bh = 22 + (((h >>> (b % 16)) ^ (b * 37)) % 92);
+            var bx = 26 + b * 32;
+            var bc = (b % 3 === 0) ? pal.a1 : ((b % 3 === 1) ? pal.a2 : pal.a3);
+            art += '<rect x="' + bx + '" y="' + (152 - bh) + '" width="18" height="' + bh + '" rx="2" fill="' + bc + '" fill-opacity="' + (0.2 + (b % 4) * 0.1) + '"/>';
           }
-          motifMarkup = bars;
-        } else if (c.motif === 'wafer') {
-          motifMarkup =
-            '<circle cx="370" cy="80" r="64" fill="none" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.65"/>' +
-            '<circle cx="370" cy="80" r="46" fill="none" stroke="' + c2 + '" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.7"/>' +
-            '<rect x="336" y="46" width="68" height="68" fill="' + c1 + '" fill-opacity="0.16" stroke="' + c1 + '" stroke-width="1.5"/>' +
-            '<path d="M348,58 H392 M348,70 H392 M348,82 H392 M348,94 H392 M360,46 V114 M380,46 V114" stroke="' + c2 + '" stroke-width="1.2" stroke-opacity="0.6"/>' +
-            '<path d="M20,115 H180 L220,75 H310" fill="none" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.55"/>';
-        } else if (c.motif === 'hex') {
-          motifMarkup =
-            '<g transform="translate(365,80)" stroke="' + c1 + '" fill="none" stroke-width="2.2">' +
-              '<polygon points="0,-54 47,-27 47,27 0,54 -47,27 -47,-27" stroke-opacity="0.8"/>' +
-              '<polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18" stroke="' + c2 + '" stroke-opacity="0.75"/>' +
-              '<circle cx="0" cy="0" r="14" fill="' + c1 + '" fill-opacity="0.3"/>' +
-            '</g>' +
-            '<path d="M30,105 L140,105 L195,62 L310,62" fill="none" stroke="' + c2 + '" stroke-width="1.8" stroke-opacity="0.55"/>';
-        } else if (c.motif === 'orbit') {
-          motifMarkup =
-            '<ellipse cx="340" cy="82" rx="135" ry="38" transform="rotate(-14 340 82)" fill="none" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.75"/>' +
-            '<ellipse cx="340" cy="82" rx="95" ry="24" transform="rotate(12 340 82)" fill="none" stroke="' + c2 + '" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity="0.65"/>' +
-            '<circle cx="340" cy="82" r="18" fill="' + c1 + '" fill-opacity="0.32" stroke="' + c2 + '" stroke-width="2"/>' +
-            '<circle cx="436" cy="54" r="5" fill="' + c2 + '"/>';
-        } else if (c.motif === 'infinity') {
-          motifMarkup =
-            '<path d="M235,80 C235,40 315,40 345,80 C375,120 455,120 455,80 C455,40 375,40 345,80 C315,120 235,120 235,80 Z" fill="none" stroke="' + c1 + '" stroke-width="9" stroke-opacity="0.75"/>' +
-            '<path d="M235,80 C235,40 315,40 345,80 C375,120 455,120 455,80" fill="none" stroke="' + c2 + '" stroke-width="2.5" stroke-opacity="0.85"/>';
-        } else if (c.motif === 'prism') {
-          motifMarkup =
-            '<polygon points="355,22 430,136 280,136" fill="' + c1 + '" fill-opacity="0.22" stroke="' + c1 + '" stroke-width="2.5"/>' +
-            '<polygon points="355,48 405,124 305,124" fill="' + c2 + '" fill-opacity="0.26" stroke="' + c2 + '" stroke-width="1.8"/>' +
-            '<line x1="60" y1="80" x2="320" y2="80" stroke="' + c1 + '" stroke-width="2" stroke-opacity="0.6"/>';
+          art += '<polyline points="26,120 120,86 210,104 310,54 410,68 478,34" fill="none" stroke="' + pal.a3 + '" stroke-width="2" stroke-opacity="0.78"/>';
+        } else if (pat === 'rings') {
+          var cx = 220 + ((h >>> 6) % 210);
+          var cy = 50 + ((h >>> 11) % 64);
+          for (var r = 1; r <= 5; r++) {
+            art += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 28) + '" fill="none" stroke="' + (r % 2 === 0 ? pal.a2 : pal.a1) + '" stroke-width="' + (r === 2 ? '2' : '1.1') + '" stroke-opacity="' + (0.62 - r * 0.09) + '" ' + (r === 4 ? 'stroke-dasharray="7 6"' : '') + '/>';
+          }
+          art += '<circle cx="' + (cx + 56) + '" cy="' + (cy - 22) + '" r="5" fill="' + pal.a3 + '"/>';
+          art += '<line x1="0" y1="' + cy + '" x2="500" y2="' + cy + '" stroke="' + pal.a1 + '" stroke-opacity="0.22" stroke-width="1"/>';
+        } else if (pat === 'waves') {
+          for (var w = 0; w < 5; w++) {
+            var wy = 34 + w * 24;
+            var amp = 16 + ((h + w * 19) % 22);
+            var wc = w % 2 === 0 ? pal.a1 : pal.a2;
+            art += '<path d="M-20,' + wy + ' Q110,' + (wy - amp) + ' 250,' + (wy + amp * 0.7) + ' T520,' + (wy - amp * 0.5) + '" fill="none" stroke="' + wc + '" stroke-width="' + (3.2 - w * 0.35) + '" stroke-opacity="' + (0.68 - w * 0.1) + '"/>';
+          }
+        } else if (pat === 'facets') {
+          art =
+            '<polygon points="' + (40 + fx) + ',0 ' + (220 + fx) + ',0 ' + (130 + fx) + ',160 -20,160" fill="' + pal.a1 + '" fill-opacity="0.14"/>' +
+            '<polygon points="' + (210 + fx2) + ',0 500,0 500,160 ' + (140 + fx2) + ',160" fill="' + pal.a2 + '" fill-opacity="0.13"/>' +
+            '<polygon points="' + (270 + (h % 90)) + ',0 420,0 320,160 190,160" fill="' + pal.a3 + '" fill-opacity="0.1"/>' +
+            '<line x1="' + (130 + fx) + '" y1="160" x2="' + (220 + fx) + '" y2="0" stroke="' + pal.a1 + '" stroke-width="1.5" stroke-opacity="0.55"/>' +
+            '<line x1="' + (140 + fx2) + '" y1="160" x2="' + (210 + fx2) + '" y2="0" stroke="' + pal.a2 + '" stroke-width="1.2" stroke-opacity="0.45"/>';
+        } else if (pat === 'dots') {
+          for (var dy = 18; dy < 150; dy += 20) {
+            for (var dx = 22; dx < 490; dx += 24) {
+              var dist = Math.hypot(dx - fx * 5, dy - fy * 1.6);
+              var rad = Math.max(1, 5.2 - dist / 46);
+              var dc = ((dx + dy + h) % 5 === 0) ? pal.a3 : (dist < 130 ? pal.a1 : pal.a2);
+              art += '<circle cx="' + dx + '" cy="' + dy + '" r="' + rad.toFixed(1) + '" fill="' + dc + '" fill-opacity="' + (dist < 140 ? '0.52' : '0.18') + '"/>';
+            }
+          }
+        } else if (pat === 'beams') {
+          for (var s = 0; s < 6; s++) {
+            var sx = -40 + s * 96 + (h % 35);
+            var sw = 24 + ((h >>> s) % 34);
+            var sc = s % 2 === 0 ? pal.a1 : pal.a2;
+            art += '<polygon points="' + sx + ',160 ' + (sx + sw) + ',160 ' + (sx + sw + 130) + ',0 ' + (sx + 130) + ',0" fill="' + sc + '" fill-opacity="' + (0.09 + (s % 3) * 0.05) + '"/>';
+            art += '<line x1="' + sx + '" y1="160" x2="' + (sx + 130) + '" y2="0" stroke="' + pal.a3 + '" stroke-width="0.9" stroke-opacity="0.28"/>';
+          }
+        } else if (pat === 'candles') {
+          for (var c = 0; c < 15; c++) {
+            var cx2 = 24 + c * 31;
+            var base = 42 + (((h + c * 53) % 68));
+            var bodyH = 14 + ((h >>> (c % 12)) % 34);
+            var bull = ((h + c) % 2 === 0);
+            var cc = bull ? pal.a1 : pal.a2;
+            art += '<line x1="' + (cx2 + 5) + '" y1="' + Math.max(12, base - 16) + '" x2="' + (cx2 + 5) + '" y2="' + Math.min(152, base + bodyH + 14) + '" stroke="' + cc + '" stroke-width="1.3" stroke-opacity="0.52"/>';
+            art += '<rect x="' + cx2 + '" y="' + base + '" width="10" height="' + bodyH + '" rx="1.5" fill="' + cc + '" fill-opacity="' + (bull ? '0.52' : '0.28') + '"/>';
+          }
+        } else if (pat === 'circuit') {
+          for (var t = 0; t < 6; t++) {
+            var ty = 22 + t * 23;
+            var tx1 = 90 + ((h + t * 71) % 140);
+            var tx2 = tx1 + 60 + ((h >>> t) % 90);
+            var shift = (t % 2 === 0 ? -18 : 18);
+            var tc = t % 3 === 0 ? pal.a3 : (t % 2 === 0 ? pal.a1 : pal.a2);
+            art += '<path d="M0,' + ty + ' H' + tx1 + ' L' + (tx1 + 24) + ',' + (ty + shift) + ' H' + tx2 + ' L' + (tx2 + 22) + ',' + ty + ' H500" fill="none" stroke="' + tc + '" stroke-width="1.6" stroke-opacity="0.46"/>';
+            art += '<circle cx="' + tx1 + '" cy="' + ty + '" r="3.2" fill="' + tc + '" fill-opacity="0.8"/>';
+            art += '<circle cx="' + tx2 + '" cy="' + (ty + shift) + '" r="2.6" fill="' + pal.a3 + '" fill-opacity="0.72"/>';
+          }
         } else {
-          motifMarkup =
-            '<circle cx="370" cy="80" r="58" fill="none" stroke="' + c1 + '" stroke-width="1.5" stroke-opacity="0.45"/>' +
-            '<circle cx="370" cy="80" r="38" fill="none" stroke="' + c2 + '" stroke-width="1.8" stroke-opacity="0.7"/>' +
-            '<circle cx="370" cy="80" r="16" fill="' + c1 + '" fill-opacity="0.35" stroke="' + c1 + '" stroke-width="2"/>' +
-            '<path d="M40,120 L140,70 L240,105 L370,80" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-opacity="0.65"/>' +
-            '<circle cx="140" cy="70" r="4" fill="' + c1 + '"/><circle cx="240" cy="105" r="4" fill="' + c2 + '"/>';
+          // horizon perspective grid
+          var vpX = 160 + ((h >>> 7) % 180);
+          var hy = 52 + ((h >>> 10) % 24);
+          art += '<ellipse cx="' + vpX + '" cy="' + hy + '" rx="145" ry="26" fill="' + pal.a1 + '" fill-opacity="0.24"/>';
+          for (var l = -5; l <= 5; l++) {
+            art += '<line x1="' + vpX + '" y1="' + hy + '" x2="' + (vpX + l * 86) + '" y2="165" stroke="' + pal.a2 + '" stroke-width="1" stroke-opacity="0.34"/>';
+          }
+          for (var hp = 0; hp < 5; hp++) {
+            var py = hy + 14 + hp * hp * 6;
+            if (py < 160) art += '<line x1="0" y1="' + py + '" x2="500" y2="' + py + '" stroke="' + pal.a1 + '" stroke-width="1" stroke-opacity="' + (0.18 + hp * 0.08) + '"/>';
+          }
         }
 
+        // Subtle watermark ticker/code anchored cleanly on right (low contrast so foreground badges pop)
+        var wmX = compact ? 470 : 476;
+        var wmY = compact ? 106 : 112;
+        var wmSize = compact ? 46 : 58;
+        var watermark =
+          '<text x="' + wmX + '" y="' + wmY + '" text-anchor="end" font-family="ui-monospace,monospace" font-size="' + wmSize + '" font-weight="900" letter-spacing="0.06em" fill="#FFFFFF" fill-opacity="0.065">' + escapeHtml(badgeMark.slice(0, 6)) + '</text>';
+
         return (
-          '<svg viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+          '<svg viewBox="0 0 500 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
             '<defs>' +
-              '<linearGradient id="cg_' + c.id + (compact ? 'm' : '') + '" x1="0" y1="0" x2="1" y2="1">' +
-                '<stop offset="0%" stop-color="' + bg + '"/>' +
-                '<stop offset="100%" stop-color="#0B0D12"/>' +
+              '<linearGradient id="' + gradId + '" x1="0%" y1="0%" x2="100%" y2="100%" gradientTransform="rotate(' + angle + ' 0.5 0.5)">' +
+                '<stop offset="0%" stop-color="' + pal.bg0 + '"/>' +
+                '<stop offset="100%" stop-color="' + pal.bg1 + '"/>' +
               '</linearGradient>' +
-              '<pattern id="gp_' + c.id + (compact ? 'm' : '') + '" width="24" height="24" patternUnits="userSpaceOnUse">' +
-                '<path d="M 24 0 L 0 0 0 24" fill="none" stroke="' + c1 + '" stroke-width="0.5" stroke-opacity="0.16"/>' +
-              '</pattern>' +
+              '<radialGradient id="' + radId + '" cx="' + fx + '%" cy="' + fy + '%" r="62%">' +
+                '<stop offset="0%" stop-color="' + pal.a1 + '" stop-opacity="0.42"/>' +
+                '<stop offset="100%" stop-color="' + pal.a1 + '" stop-opacity="0"/>' +
+              '</radialGradient>' +
+              '<radialGradient id="' + rad2Id + '" cx="' + fx2 + '%" cy="' + fy2 + '%" r="54%">' +
+                '<stop offset="0%" stop-color="' + pal.a2 + '" stop-opacity="0.32"/>' +
+                '<stop offset="100%" stop-color="' + pal.a2 + '" stop-opacity="0"/>' +
+              '</radialGradient>' +
             '</defs>' +
-            '<rect width="480" height="160" fill="url(#cg_' + c.id + (compact ? 'm' : '') + ')"/>' +
-            '<rect width="480" height="160" fill="url(#gp_' + c.id + (compact ? 'm' : '') + ')"/>' +
-            '<rect x="0" y="0" width="480" height="4" fill="' + c1 + '"/>' +
-            motifMarkup +
+            '<rect width="500" height="160" fill="url(#' + gradId + ')"/>' +
+            '<rect width="500" height="160" fill="url(#' + radId + ')"/>' +
+            '<rect width="500" height="160" fill="url(#' + rad2Id + ')"/>' +
+            art +
+            watermark +
           '</svg>'
         );
       }
 
-      function buildCountrySVG(n, compact) {
-        var c1 = n.c1 || '#FF9D00';
-        var c2 = n.c2 || '#00D2FF';
-        var c3 = n.c3 || '#F8FAFC';
-        return (
-          '<svg viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-            '<defs>' +
-              '<linearGradient id="ng_' + n.id + (compact ? 'm' : '') + '" x1="0" y1="0" x2="1" y2="1">' +
-                '<stop offset="0%" stop-color="#141926"/>' +
-                '<stop offset="100%" stop-color="#0B0D12"/>' +
-              '</linearGradient>' +
-              '<pattern id="np_' + n.id + (compact ? 'm' : '') + '" width="28" height="28" patternUnits="userSpaceOnUse">' +
-                '<circle cx="14" cy="14" r="1" fill="' + c3 + '" fill-opacity="0.22"/>' +
-              '</pattern>' +
-            '</defs>' +
-            '<rect width="480" height="160" fill="url(#ng_' + n.id + (compact ? 'm' : '') + ')"/>' +
-            '<rect width="480" height="160" fill="url(#np_' + n.id + (compact ? 'm' : '') + ')"/>' +
-            '<rect x="0" y="0" width="160" height="5" fill="' + c1 + '"/>' +
-            '<rect x="160" y="0" width="160" height="5" fill="' + c2 + '"/>' +
-            '<rect x="320" y="0" width="160" height="5" fill="' + c3 + '"/>' +
-            '<g fill="' + c1 + '" fill-opacity="0.24" stroke="' + c1 + '" stroke-opacity="0.45" stroke-width="1">' +
-              '<rect x="260" y="72" width="22" height="88"/>' +
-              '<rect x="288" y="48" width="28" height="112"/>' +
-              '<rect x="322" y="34" width="32" height="126"/>' +
-              '<rect x="360" y="60" width="26" height="100"/>' +
-              '<rect x="392" y="84" width="30" height="76"/>' +
-            '</g>' +
-            '<path d="M24,118 Q130,36 290,74 T455,52" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-opacity="0.72"/>' +
-            '<circle cx="95" cy="76" r="5" fill="' + c1 + '"/>' +
-            '<circle cx="290" cy="74" r="5" fill="' + c2 + '"/>' +
-            '<circle cx="338" cy="48" r="6" fill="' + c3 + '"/>' +
-            '<rect x="24" y="46" width="84" height="44" rx="4" fill="#0B0D12" fill-opacity="0.78" stroke="' + c1 + '" stroke-width="1.5"/>' +
-            '<text x="66" y="75" text-anchor="middle" font-family="monospace" font-size="22" font-weight="800" fill="' + c3 + '">' + n.code + '</text>' +
-          '</svg>'
-        );
+      // Build banner HTML: unique dark fallback underneath + real RSS article photo faded cleanly on top when loaded
+      function buildBannerMediaHTML(item, entity, compact, prevPatternIdx) {
+        var imgUrl = sanitizeArticleImageUrl(item && item.imageUrl);
+        var fallback = buildArtworkSVG(item, entity, compact, prevPatternIdx);
+        if (!imgUrl) return fallback;
+        var altText = escapeHtml(String(item.headline || entity.name || 'AI news thumbnail'));
+        var photoTag =
+          '<img class="card-art-photo" src="' + escapeHtml(imgUrl) + '" alt="' + altText + '" ' +
+          'decoding="async" referrerpolicy="no-referrer" ' +
+          'onload="if(this.naturalWidth>=120&&this.naturalHeight>=60){this.classList.add(\'is-loaded\');}else{this.remove();}" ' +
+          'onerror="this.remove();" />';
+        return fallback + photoTag;
       }
 
       function getAllModeItems() {
         return deduplicateStories(filterVerifiedItems(state.mode === 'companies' ? COMPANY_NEWS : COUNTRY_NEWS));
       }
 
-      function getFilteredDeck() {
-        var source = getAllModeItems();
-        var filtered = source.filter(function (item) {
+      function getModePoolItems() {
+        var source = getAllModeItems().filter(function (item) {
           if (state.category !== 'ALL' && item.cat !== state.category) return false;
           if (state.entityFilter !== 'ALL' && !itemMatchesEntity(item, state.entityFilter)) return false;
+          return true;
+        });
+        // Strict deduplication + newest-first sort across ALL available articles (no age filter)
+        return sortFeedNewestFirst(deduplicateStories(source));
+      }
+
+      function getFilteredDeck() {
+        var filtered = getModePoolItems().filter(function (item) {
           if (state.trackedIds.indexOf(item.id) !== -1) return false;
           if (state.skippedIds.indexOf(item.id) !== -1) return false;
           return true;
         });
-
-        // Strict single-pass deduplication + newest-first ordering before building swipe stack
-        filtered = deduplicateStories(filtered);
 
         if (state.priorityTopId) {
           var idx = -1;
@@ -2704,11 +2932,7 @@
       };
 
       function getTotalInCurrentFilter() {
-        return getAllModeItems().filter(function (item) {
-          if (state.category !== 'ALL' && item.cat !== state.category) return false;
-          if (state.entityFilter !== 'ALL' && !itemMatchesEntity(item, state.entityFilter)) return false;
-          return true;
-        }).length;
+        return getModePoolItems().length;
       }
 
       function syncDeckMetaUI(deck, totalInFilter) {
@@ -2735,7 +2959,7 @@
         document.getElementById('btnTrack').disabled = !hasTop;
       }
 
-      function buildCardHTML(item, stackCls) {
+      function buildCardHTML(item, stackCls, prevPatternIdx) {
         var entity = getEntity(item);
         var isCompany = !!companyById[item.entityId];
         var rankStr = isCompany ? ('RANK #' + entity.rank + ' · ' + entity.ticker) : ('RANK #' + entity.rank + ' · ' + entity.tier);
@@ -2758,7 +2982,7 @@
             '<div class="stamp stamp-left">SKIPPED</div>' +
             '<div class="stamp stamp-up">&#9733; HIGH-PRIORITY &#9733;</div>' +
             '<div class="card-art">' +
-              buildArtworkSVG(item, entity, false) +
+              buildBannerMediaHTML(item, entity, false, prevPatternIdx) +
               '<div class="card-art-scrim"></div>' +
               '<div class="card-art-overlay-top">' +
                 '<span>' + escapeHtml(rankStr) + '</span>' +
@@ -2891,11 +3115,13 @@
 
         // Render ONLY top 2 cards in the DOM (active top card + 1 card peeking behind it)
         var visibleCards = deck.slice(0, 2).reverse();
+        var topVariant = getCardArtVariant(deck[0], getEntity(deck[0]), -1);
         var html = '';
         for (var i = 0; i < visibleCards.length; i++) {
           var posFromTop = visibleCards.length - 1 - i;
           var stackCls = posFromTop === 0 ? 'is-top' : 'is-back-1';
-          html += buildCardHTML(visibleCards[i], stackCls);
+          var avoidPat = posFromTop === 0 ? -1 : topVariant.patternIdx;
+          html += buildCardHTML(visibleCards[i], stackCls, avoidPat);
         }
 
         stage.innerHTML = html;
@@ -3167,7 +3393,8 @@
           if (nextDeck.length > 1) {
             var existingNext = stage.querySelector('.swipe-card[data-card-id="' + nextDeck[1].id + '"]');
             if (!existingNext) {
-              stage.insertAdjacentHTML('afterbegin', buildCardHTML(nextDeck[1], 'is-back-1'));
+              var prevTopVariant = getCardArtVariant(nextDeck[0], getEntity(nextDeck[0]), -1);
+              stage.insertAdjacentHTML('afterbegin', buildCardHTML(nextDeck[1], 'is-back-1', prevTopVariant.patternIdx));
               bindExternalLinkGuards(stage);
             }
           }
@@ -3233,7 +3460,7 @@
         var srcMeta = getSourceMetadata(item, entity);
         document.getElementById('drawerMeta').textContent = 'RANK #' + entity.rank + ' \u00B7 ' + entity.name.toUpperCase() + ' \u00B7 ' + catLabel(item.cat);
         document.getElementById('drawerSource').textContent = srcMeta.publisher + ' \u00B7 ' + srcMeta.origin;
-        document.getElementById('drawerArt').innerHTML = buildArtworkSVG(item, entity, true);
+        document.getElementById('drawerArt').innerHTML = buildBannerMediaHTML(item, entity, true, -1) + '<div class="card-art-scrim"></div>';
         document.getElementById('drawerHeadline').textContent = item.headline;
         document.getElementById('drawerSummary').textContent = item.summary;
 
@@ -3401,15 +3628,16 @@
         renderDeck();
       }
 
-      // Silent internal 90 - 120 minute (5,400,000 - 7,200,000 ms) live RSS background refresh
+      // Silent internal 60-minute (3,600,000 ms) live RSS background refresh
+      var silentRefreshTimer = null;
       function scheduleSilentRefresh() {
-        var delay = 5400000 + Math.floor(Math.random() * 1800000);
-        setTimeout(function () {
+        if (silentRefreshTimer) clearTimeout(silentRefreshTimer);
+        silentRefreshTimer = setTimeout(function () {
           try {
-            fetchLiveRssWire({ replace: true });
+            fetchLiveRssWire({ replace: true, force: true });
           } catch (_) {}
           scheduleSilentRefresh();
-        }, delay);
+        }, LIVE_REFRESH_INTERVAL_MS);
       }
 
       function init() {
@@ -3420,7 +3648,7 @@
           fetchLiveRssWire({ replace: true, force: true });
           scheduleSilentRefresh();
 
-          // Auto-refresh & reset deck to newest story when returning to tab/unlocking phone
+          // Auto-refresh & replace queue with newest stories whenever returning to tab/unlocking phone
           document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible') {
               var elapsed = Date.now() - state.lastLiveFetchStartedAt;
@@ -3428,9 +3656,10 @@
                 if (elapsed > 300000) {
                   COMPANY_NEWS = [];
                   COUNTRY_NEWS = [];
-                  resetDeckSessionState();
                 }
+                resetDeckSessionState();
                 fetchLiveRssWire({ replace: true, force: true });
+                scheduleSilentRefresh();
               }
             }
           });
