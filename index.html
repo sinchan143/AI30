@@ -1,47 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0B0D12">
-<link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <!-- AI30 Build v2 -->
-  <meta name="build-version" content="AI30 Build v2" />
+  <!-- AI30 Build v6 -->
+  <meta name="build-version" content="AI30 Build v6" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#0B0D12">
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI30" />
   <title>AI30 — Live Global AI Market &amp; Country Wire</title>
   <meta name="description" content="Live Global AI Market &amp; Country Wire — Bloomberg Terminal-style AI intelligence with Tinder-style swipe cards and 60-word news summaries." />
   <meta property="og:title" content="AI30 — Live Global AI Market &amp; Country Wire" />
   <meta property="og:description" content="Live Global AI Market &amp; Country Wire — Bloomberg Terminal-style AI intelligence with Tinder-style swipe cards and 60-word news summaries." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <style>
-  .filter-scroll {
-  </style>
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch; /* Smooth momentum glide on mobile */
-  touch-action: pan-x;               /* Tells Android Chrome to allow free horizontal dragging */
-  scroll-snap-type: none;            /* Removes the stop-and-snap feel so you can flick past 10+ items */
-  overscroll-behavior-x: contain;    /* Stops the browser from triggering Back/Forward swipe */
-  scroll-behavior: auto;             /* Instant finger response with no lag */
-  scrollbar-width: none;             /* Hides scrollbar on Firefox */
-  padding: 8px 16px;
-}
-
-.filter-scroll::-webkit-scrollbar {
-  display: none;                     /* Hides scrollbar on Chrome/Safari */
-}
-
-.filter-scroll button,
-.filter-scroll .pill {
-  flex: 0 0 auto;                    /* Stops pills from shrinking or squishing */
-  white-space: nowrap;               /* Keeps each name on one clean line */
-}
   <style>
     :root {
       --bg-terminal: #0B0D12;
@@ -252,6 +232,21 @@
       background: var(--compute-cyan-dim);
     }
 
+    .btn-header.is-install {
+      display: none;
+      border-color: rgba(255, 157, 0, 0.55);
+      color: var(--amber);
+    }
+
+    .btn-header.is-install.is-ready {
+      display: inline-flex;
+    }
+
+    .btn-header.is-install:hover {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+    }
+
     /* Mobile sub-ticker */
     .mobile-ticker-bar {
       display: none;
@@ -334,9 +329,13 @@
       overflow-y: hidden;
       white-space: nowrap;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
+      touch-action: pan-x;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+      overscroll-behavior-x: contain;
       scrollbar-width: none;
       -ms-overflow-style: none;
+      padding: 0 12px;
       max-width: 100%;
       min-width: 0;
     }
@@ -356,7 +355,8 @@
       letter-spacing: 0.04em;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
+      flex: 0 0 auto;
+      touch-action: pan-x;
       transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
 
@@ -407,8 +407,37 @@
       color: var(--text-muted);
     }
 
-    .filter-strip {
+    .filter-strip-scroller {
+      position: relative;
       flex: 1;
+      min-width: 0;
+      overflow: clip;
+    }
+
+    .filter-strip-scroller::before,
+    .filter-strip-scroller::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .filter-strip-scroller::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--bg-terminal) 0%, rgba(11, 13, 18, 0) 100%);
+    }
+
+    .filter-strip-scroller::after {
+      right: 0;
+      background: linear-gradient(270deg, var(--bg-terminal) 0%, rgba(11, 13, 18, 0) 100%);
+    }
+
+    .filter-strip,
+    .filter-scroll {
+      width: 100%;
       min-width: 0;
       display: flex;
       flex-wrap: nowrap;
@@ -417,19 +446,24 @@
       overflow-x: auto;
       overflow-y: hidden;
       white-space: nowrap;
-      scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      scrollbar-width: none;
+      touch-action: pan-x;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none; /* Firefox */
       -ms-overflow-style: none;
-      padding: 1px 0;
+      padding: 1px 12px;
       position: relative;
       z-index: 2;
     }
 
-    .filter-strip::-webkit-scrollbar { display: none; }
+    .filter-strip::-webkit-scrollbar,
+    .filter-scroll::-webkit-scrollbar { display: none; }
 
-    .entity-pill {
+    .entity-pill,
+    .filter-scroll button,
+    .filter-scroll .pill {
       height: 30px;
       padding: 0 10px;
       background: var(--bg-surface);
@@ -442,7 +476,8 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
+      flex: 0 0 auto;
+      touch-action: pan-x;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -459,8 +494,11 @@
       .mode-and-cats { flex-direction: column; align-items: stretch; gap: 6px; }
       .mode-toggle { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
       .mode-btn { height: 32px; padding: 0 8px; font-size: 10.5px; }
+      .cat-tabs { margin: 0 -12px; width: calc(100% + 24px); max-width: none; padding: 0 12px; }
       .cat-btn { height: 29px; padding: 0 10px; font-size: 10px; }
       .strip-arrow { display: none; }
+      .filter-strip-wrap { margin: 0 -12px; width: calc(100% + 24px); gap: 0; }
+      .filter-strip { padding: 1px 12px; }
       .entity-pill { height: 28px; font-size: 10.5px; padding: 0 9px; }
     }
 
@@ -1375,6 +1413,7 @@
       </div>
 
       <div class="topbar-right">
+        <button type="button" class="btn-header is-install" id="installPwaBtn" aria-label="Install AI30 app">INSTALL</button>
         <button type="button" class="btn-header is-queue" id="openQueueBtn">QUEUE (<span id="queueCount">0</span>)</button>
         <button type="button" class="btn-header" id="openDirectoryBtn">&#9776; DIRECTORY</button>
       </div>
@@ -1403,7 +1442,9 @@
 
     <div class="filter-strip-wrap">
       <button type="button" class="strip-arrow" id="stripLeftBtn" aria-label="Scroll entities left" title="Scroll left">&#8249;</button>
-      <div class="filter-strip" id="entityFilterStrip" aria-label="Quick entity filters"></div>
+      <div class="filter-strip-scroller">
+        <div class="filter-strip" id="entityFilterStrip" aria-label="Quick entity filters"></div>
+      </div>
       <button type="button" class="strip-arrow" id="stripRightBtn" aria-label="Scroll entities right" title="Scroll right">&#8250;</button>
     </div>
   </section>
@@ -3434,6 +3475,7 @@
           }
 
           var resizeRaf = null;
+          var lastViewportWidth = window.innerWidth;
           function handleViewportReflow() {
             if (resizeRaf) cancelAnimationFrame(resizeRaf);
             resizeRaf = requestAnimationFrame(function () {
@@ -3456,7 +3498,10 @@
                 if (sU) sU.style.opacity = 0;
               }
               updateStripArrows();
-              scrollActivePillIntoView();
+              if (window.innerWidth !== lastViewportWidth) {
+                lastViewportWidth = window.innerWidth;
+                scrollActivePillIntoView();
+              }
             });
           }
 
@@ -3611,9 +3656,55 @@
     })();
   </script>
   <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
+    (function () {
+      var deferredPrompt = null;
+      var installBtn = document.getElementById('installPwaBtn');
+      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn && !isStandalone) {
+          installBtn.classList.add('is-ready');
+        }
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        if (installBtn) {
+          installBtn.classList.remove('is-ready');
+        }
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+            installBtn.classList.remove('is-ready');
+          }).catch(function () {
+            deferredPrompt = null;
+            installBtn.classList.remove('is-ready');
+          });
+        });
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js', { scope: './' })
+            .then(function (reg) {
+              document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') {
+                  reg.update().catch(function () {});
+                }
+              });
+            })
+            .catch(function () {});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
